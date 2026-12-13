@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rd-bench"
+version = "1.0.0"
+description = "Black-box E2E benchmark harness for remote desktop tools"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+rd-bench = "rd_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rd_bench*"]
+
+[tool.setuptools.data-files]
+"share/rd-bench/workload" = ["workload/index.html", "workload/texture.avif"]

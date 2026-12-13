@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Benchmark recordings, outputs, and local artifacts
+recordings/
+results/
+report/
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.avi
+*.png
+*.jpg
+*.jpeg
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo

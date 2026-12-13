@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Remote Desktop Test: Frame Skipping, 4:4:4 Chroma &amp; Banding</title>
+<meta name="description" content="Free browser remote desktop benchmark: test 60fps vs 120fps frame skipping, stutter, 4:4:4 chroma subsampling, and color gradient banding. Open-source." />
+<meta property="og:title" content="Remote Desktop Test: Frame Skipping, 4:4:4 Chroma &amp; Banding" />
+<meta property="og:description" content="Free browser remote desktop benchmark: test 60fps vs 120fps frame skipping, stutter, 4:4:4 chroma subsampling, and color gradient banding. Open-source." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Remote Desktop Test: Frame Skipping, 4:4:4 Chroma &amp; Banding" />
+<meta name="twitter:description" content="Free browser remote desktop benchmark: test 60fps vs 120fps frame skipping, stutter, 4:4:4 chroma subsampling, and color gradient banding. Open-source." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Remote Desktop Benchmark (rd-bench)","description":"Free open-source browser remote desktop benchmark for testing 60fps vs 120fps frame skipping, stutter, 4:4:4 chroma subsampling, and 8-bit color gradient banding.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"codeRepository":"https://github.com/LewisOrton/remote-desktop-benchmark"}
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117; color: #e6edf3; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  #gl-stage, #stage { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; }
+  #gl-stage { z-index: 0; display: none; }
+  #stage { z-index: 1; }
+  #controls {
+    position: fixed; top: 5.5%; left: 18px; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+    border-radius: 999px; background: rgba(11, 15, 22, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    font: 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #controls.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+  .ctrl-group { display: flex; align-items: center; gap: 2px; }
+  .ctrl-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; }
+  .ctrl-btn {
+    appearance: none; border: 0; background: transparent; cursor: pointer; color: rgba(230, 237, 243, 0.78);
+    padding: 6px 10px; border-radius: 999px; font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: 0.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .ctrl-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.10); }
+  .ctrl-btn:active { transform: scale(0.96); }
+  .ctrl-btn.active { color: #fff; background: #1f6feb; }
+  .ctrl-btn.subtle { color: rgba(139, 148, 158, 0.92); }
+  .ctrl-btn.subtle:hover { color: #e6edf3; background: rgba(255, 255, 255, 0.08); }
+  .ctrl-group[data-group="timeline"] { gap: 5px; }
+  .ctrl-play {
+    width: 26px; height: 26px; padding: 0; justify-content: center;
+    background: rgba(255, 255, 255, 0.08); color: #e6edf3;
+  }
+  .ctrl-play.playing { background: #1f6feb; color: #fff; }
+  .ctrl-play.playing:hover { background: #388bfd; color: #fff; }
+  .ctrl-play .icon-play, .ctrl-play.playing .icon-pause { display: block; }
+  .ctrl-play .icon-pause, .ctrl-play.playing .icon-play { display: none; }
+  .timeline-track {
+    display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .stage-seg {
+    position: relative; overflow: hidden; appearance: none; border: 0; background: transparent; cursor: pointer;
+    height: 24px; padding: 0; border-radius: 999px; color: rgba(230, 237, 243, 0.72);
+    font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: 0.01em; display: inline-flex; align-items: center; justify-content: center;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .stage-seg[data-mode="code_scroll"] { width: 64px; }
+  .stage-seg[data-mode="ui_motion"] { width: 48px; }
+  .stage-seg[data-mode="video_motion"] { width: 48px; }
+  .stage-seg[data-mode="natural_texture"] { width: 68px; }
+  .stage-seg:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .stage-seg:active { transform: scale(0.96); }
+  .stage-seg.active {
+    color: #fff; background: rgba(31, 111, 235, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(88, 166, 255, 0.42);
+  }
+  .seg-fill {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(31, 111, 235, 0.65), rgba(56, 139, 253, 0.88));
+    transform-origin: left center; transform: scaleX(0); will-change: transform;
+  }
+  .seg-label { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { #controls, .ctrl-btn, .stage-seg { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="gl-stage"></canvas>
+<canvas id="stage"></canvas>
+<div id="controls" role="toolbar" aria-label="Workload controls">
+  <div class="ctrl-group" data-group="timeline">
+    <button class="ctrl-btn ctrl-play" id="btn-play" type="button" aria-label="Play / Pause auto-cycle" title="Play / Pause auto-cycle">
+      <svg class="icon-play" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>
+      <svg class="icon-pause" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.8"/><rect x="7" y="1.5" width="3" height="9" rx="0.8"/></svg>
+    </button>
+    <div class="timeline-track" role="group" aria-label="Workload stages">
+      <button class="stage-seg" data-mode="code_scroll" data-stage="0" type="button"><span class="seg-fill" aria-hidden="true"></span><span class="seg-label">Code</span></button>
+      <button class="stage-seg" data-mode="ui_motion" data-stage="1" type="button"><span class="seg-fill" aria-hidden="true"></span><span class="seg-label">UI</span></button>
+      <button class="stage-seg" data-mode="video_motion" data-stage="2" type="button"><span class="seg-fill" aria-hidden="true"></span><span class="seg-label">3D</span></button>
+      <button class="stage-seg" data-mode="natural_texture" data-stage="3" type="button"><span class="seg-fill" aria-hidden="true"></span><span class="seg-label">Texture</span></button>
+    </div>
+  </div>
+  <span class="ctrl-sep" aria-hidden="true"></span>
+  <div class="ctrl-group" data-group="fps">
+    <button class="ctrl-btn" data-fps="60" type="button">60fps</button>
+    <button class="ctrl-btn" data-fps="120" type="button">120fps</button>
+  </div>
+  <span class="ctrl-sep" aria-hidden="true"></span>
+  <div class="ctrl-group">
+    <button class="ctrl-btn subtle" id="btn-fullscreen" type="button">Fullscreen</button>
+    <a class="ctrl-btn subtle" href="https://github.com/LewisOrton/remote-desktop-benchmark" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </div>
+</div>
+<script>
+(() => {
+  /* === 1. Config, Canvas & Floating Controls === */
+  const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  const STAGE_MODES = ["code_scroll", "ui_motion", "video_motion", "natural_texture"];
+  const STAGE_DURATIONS = [7.0, 5.0, 5.0, 5.0];
+  const STAGE_OFFSETS = [0.0, 7.0, 12.0, 17.0];
+  const SUITE_DURATION = 22.0;
+
+  const params = new URLSearchParams(location.search);
+  const rawMode = params.get("mode") === "texture" ? "natural_texture" : params.get("mode");
+  const initialStage = STAGE_MODES.indexOf(rawMode);
+  let autoCycle = initialStage === -1;
+  let activeStage = initialStage === -1 ? 0 : initialStage;
+  let lastLocalSec = 0;
+  let lastRenderedStage = -1;
+  const rawFps = Number(params.get("fps"));
+  let targetFps = Number.isFinite(rawFps) && rawFps > 0 ? Math.max(15, Math.min(240, rawFps)) : 60;
+  let frameIntervalMs = 1000 / targetFps;
+  const uiVisible = params.get("ui") !== "0" && params.get("kiosk") !== "1";
+
+  const glCanvas = document.getElementById("gl-stage");
+  const canvas = document.getElementById("stage");
+  const mainCtx = canvas.getContext("2d", { alpha: true });
+  let ctx = mainCtx;
+  const controlsEl = document.getElementById("controls");
+  const btnPlay = document.getElementById("btn-play");
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  const stageBtns = Array.from(controlsEl.querySelectorAll(".stage-seg"));
+  const segFills = stageBtns.map((b) => b.querySelector(".seg-fill"));
+  const fpsBtns = Array.from(controlsEl.querySelectorAll("[data-fps]"));
+
+  let W = 0, H = 0, DPR = 1;
+  let gl = null, glTex = null, glScaleLoc = null, glOffsetLoc = null;
+  let glReady = false, glVisible = false, glLost = false, glUploadFailed = false, stageClearedForGl = false;
+  let glInitAttempted = false, naturalPhotoRequested = false;
+  let resizeVersion = 0, paintStage = -1, paintSubKey = "", paintResizeVer = -1, lastCodeSwatch = -1;
+  let hudLayout = null, hudTrackNormal = null, hudTrackHold = null;
+  let videoBgGrads = null, videoGlowGrads = null, videoGradResizeVer = -1;
+  const bandHeight = () => Math.max(24, Math.round(H * 0.032));
+  const uiScale = () => Math.max(1, Math.min(W / 1920, H / 1080));
+
+  function releaseHudCaches() {
+    if (hudTrackNormal) { hudTrackNormal.canvas.width = 0; hudTrackNormal.canvas.height = 0; hudTrackNormal = null; }
+    if (hudTrackHold) { hudTrackHold.canvas.width = 0; hudTrackHold.canvas.height = 0; hudTrackHold = null; }
+  }
+
+  function resize() {
+    DPR = window.devicePixelRatio || 1;
+    W = canvas.width = Math.floor(window.innerWidth * DPR);
+    H = canvas.height = Math.floor(window.innerHeight * DPR);
+    resizeVersion++;
+    stageClearedForGl = false;
+    hudLayout = null;
+    releaseHudCaches();
+    videoBgGrads = null;
+    videoGlowGrads = null;
+    videoGradResizeVer = -1;
+    if (gl) {
+      glCanvas.width = W;
+      glCanvas.height = H;
+      gl.viewport(0, 0, W, H);
+    }
+    controlsEl.style.top = `${Math.max(Math.round(window.innerHeight * 0.052), Math.ceil((bandHeight() + 4) / DPR) + 10)}px`;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function syncStageHighlight(stageIdx) {
+    if (stageIdx === lastRenderedStage) return;
+    if (lastRenderedStage >= 0) {
+      stageBtns[lastRenderedStage].classList.remove("active");
+      segFills[lastRenderedStage].style.transform = "scaleX(0)";
+    }
+    stageBtns[stageIdx].classList.add("active");
+    lastRenderedStage = stageIdx;
+  }
+
+  function updateControls() {
+    controlsEl.classList.toggle("hidden", !uiVisible);
+    btnPlay.classList.toggle("playing", autoCycle);
+    btnPlay.setAttribute("aria-pressed", String(autoCycle));
+    syncStageHighlight(activeStage);
+    for (let i = 0; i < fpsBtns.length; i++) {
+      fpsBtns[i].classList.toggle("active", Number(fpsBtns[i].dataset.fps) === targetFps);
+    }
+    btnFullscreen.textContent = document.fullscreenElement ? "Exit FS" : "Fullscreen";
+  }
+  controlsEl.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    if (btn === btnPlay) {
+      if (autoCycle) {
+        autoCycle = false;
+        simSec = lastLocalSec;
+      } else {
+        autoCycle = true;
+        const stageDur = STAGE_DURATIONS[activeStage];
+        simSec = STAGE_OFFSETS[activeStage] + (lastLocalSec % stageDur);
+      }
+      resetCadence(true, true);
+    } else if (btn.dataset.stage !== undefined) {
+      autoCycle = false;
+      activeStage = Number(btn.dataset.stage);
+      lastLocalSec = 0;
+      simSec = 0;
+      resetCadence(true, true);
+      segFills[activeStage].style.transform = "scaleX(0)";
+    } else if (btn.dataset.fps) {
+      targetFps = Number(btn.dataset.fps);
+      frameIntervalMs = 1000 / targetFps;
+      resetCadence(true, false);
+    } else if (btn === btnFullscreen) {
+      (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+    }
+    updateControls();
+  });
+  document.addEventListener("fullscreenchange", updateControls);
+  updateControls();
+
+  /* === 2. Benchmark Corpus & Static Tables === */
+  const CODE_LINES = [
+    "/* remote-desktop-benchmark · https://github.com/LewisOrton/remote-desktop-benchmark */",
+    "/* Built by Lewis Orton · https://lewiso.com · Open-source RD quality & cadence suite */",
+    "static inline uint8_t rdb_crc8(const uint8_t *buf, size_t len) {",
+    "    uint8_t crc = 0x00u; /* poly 0x07, matches rd_bench/barcode.py */",
+    "    for (size_t i = 0; i < len; ++i) {",
+    "        crc ^= buf[i];",
+    "        for (int b = 0; b < 8; ++b) crc = (crc & 0x80u) ? ((crc << 1) ^ 0x07u) : (crc << 1);",
+    "    }",
+    "    return crc;",
+    "}",
+    "void rdb_encode_barcode(uint8_t out[4], uint8_t mode, uint8_t phase, uint16_t frame_id) {",
+    "    out[0] = (uint8_t)((0xAu << 4) | ((mode & 0x3u) << 2) | (phase & 0x3u));",
+    "    out[1] = (uint8_t)(frame_id >> 8); out[2] = (uint8_t)(frame_id & 0xFFu);",
+    "    out[3] = rdb_crc8(out, 3);",
+    "}",
+    "struct rdb_sweeper { uint16_t slot; uint8_t parity; uint8_t hold; double cadence_hz; };",
+    "static inline double rdb_sphere_spike(double sx, double sy, double sz, double t) {",
+    "    double w1 = sin(sx * 9.5 + t * 9.0) * cos(sy * 9.5 - t * 7.2) * sin(sz * 8.5 + t * 6.4);",
+    "    return pow(fabs(w1), 1.5) * 0.48 - 0.12; /* 3-axis tumble depth-sorted quads */",
+    "}",
+    "const char *probe = \"4:4:4 CHROMA #ff2d55/#0a1c44 · 0O1lI| · !@#$%^&*()_+-=[]{}|;:',.<>/?\";",
+    "// 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 60Hz/120Hz SSIM",
+  ];
+  const SYNTAX_DARK = ["#ff7b72", "#79c0ff", "#d2a8ff", "#a5d6ff", "#7ee787", "#ffa657", "#e6edf3", "#8b949e"];
+  const SYNTAX_LIGHT = ["#475569", "#1d4ed8", "#111827", "#047857", "#b91c1c", "#6d28d9"];
+  const DARK_SPEC_HDR = ["DIAGNOSTIC", "TARGET", "WINDOW", "PATTERN", "STATE"];
+  const DARK_SPEC_ROWS = [
+    ["QP_STABILITY", "0.00 dB",   "Static 60%",  "14px Mono",  "LOCKED"],
+    ["CHROMA_SUB",   "YUV 4:4:4", "R/B + 1px",   "Micro-Grid", "ACTIVE"],
+    ["DIAG_1PX_ME",  "195 px/s",  "45 deg pan",  "Hairline",   "STRESS"],
+    ["SCENE_CUT_HZ", "0.40 Hz",   "2.5s / 2.5s", "WCAG Safe",  "PASS"],
+    ["CADENCE_BAR",  "60 slots",  "1-slot/frm",  "Parity Dot", "SYNC"],
+  ];
+  const LIGHT_SPEC_HDR = ["PARAMETER", "LIGHT CUT", "DARK IDE", "TARGET", "CHECK"];
+  const LIGHT_SPEC_ROWS = [
+    ["BACKGROUND", "#f4f6f8",   "#0d1117",    "100% Luma",  "OK"],
+    ["TEXT_INK",   "#111827",   "#e6edf3",    "14px Crisp", "OK"],
+    ["IDR_PACING", "Burst Cap", "Static ROI", "< 33ms",     "PROBE"],
+    ["CAD_GRID",   "1px Light", "1px Dark",   "45 deg Pan", "ACTIVE"],
+  ];
+  const LIGHT_PROSE = [
+    "1. Instant Dark-to-Light Scene Cut: Switching from a dark IDE (#0d1117) to a bright",
+    "   technical document (#f4f6f8) creates an abrupt dark-to-light scene cut across the viewport.",
+    "   Encoders without paced rate control stall WAN queues or blur 14px dark glyphs.",
+    "",
+    "2. Subpixel Glyph & Table Legibility: Verify sharp black-on-white contrast (#111827 on",
+    "   #ffffff), zero ringing halos around 1px table borders, and instant recovery within 200ms.",
+  ];
+  const LOG_STREAMS = [
+    ["[BWE]",  "#38bdf8", "twcc_ack seq=48210 delta=+0.42ms rate=18.4Mbps trend=-0.014"],
+    ["[QP]",   "#f472b6", "slice_qp=22 static_roi=0.00% motion_mb=41.2% intra_refresh=off"],
+    ["[PACE]", "#10b981", "burst_budget=14200B queue_ms=1.18 pacing_gain=1.25x ok"],
+    ["[ENC]",  "#fbbf24", "frame_bits=38420 mv_diag=(+3.2,+2.5) satd=194020 ref_idx=0"],
+    ["[NET]",  "#a78bfa", "rtt_min=4.2ms rtt_var=0.6ms loss=0.00% cwnd=96KB"],
+    ["[WARN]", "#fb7185", "high_activity_right_pane qp_pressure=+4.2 static_guard=hold"],
+  ];
+  const WAVES = [
+    { color: "#38bdf8", freq: 11.5, phase: 0.0, amp: 0.40 },
+    { color: "#10b981", freq: 17.0, phase: 1.7, amp: 0.32 },
+    { color: "#f472b6", freq: 23.5, phase: 3.1, amp: 0.24 },
+  ];
+  const CAD_TAGS = ["Ø 12.50mm", "R4.00", "SEC A-A", "TOL ±0.02", "1px CAD", "ΔXY PAN"];
+  const CARD_ACCENTS = ["#0284c7", "#059669", "#dc2626", "#7c3aed"];
+  const CARD_TITLES = ["Pacer Queue", "Keyframe Burst", "Decode Latency", "Viewport Pan"];
+  const SWEEPER_MARKS = [0, 15, 30, 45, 59];
+  const CHROMA_SWATCH_SETS = [
+    [
+      "4:4:4 CHROMA CHECK · 0123456789 · abcdef",
+      "RED #ff2d55 ON BLUE #0a1c44  {}[]()<>+-=",
+      "BLUE #38bdf8 ON RED #4a0e1c  !@#$%^&*:;/",
+    ],
+    [
+      "SUBSAMPLING PROBE · 9876543210 · ghijkl",
+      "RED #ff2d55 ON BLUE #0a1c44  ~`|\\:;\"',.?",
+      "BLUE #38bdf8 ON RED #4a0e1c  0O1lI|S5Z2B8",
+    ],
+    [
+      "YUV 4:4:4 VERIFY  · 0xDEADBEEF · mnopqr",
+      "RED #ff2d55 ON BLUE #0a1c44  fn(x)=>x*2+1",
+      "BLUE #38bdf8 ON RED #4a0e1c  rgb(255,45,85)",
+    ],
+  ];
+
+  /* === 3. 36-Cell CRC-8 Barcode (Matches rd_bench/barcode.py) === */
+  const BARCODE_BYTES = new Uint8Array(4);
+  const BARCODE_BITS = new Uint8Array(36);
+  BARCODE_BITS[1] = BARCODE_BITS[34] = 1;
+
+  function crc8(bytes, len) {
+    let crc = 0;
+    for (let k = 0; k < len; k++) {
+      crc ^= bytes[k];
+      for (let i = 0; i < 8; i++) crc = (crc & 0x80) ? (((crc << 1) ^ 0x07) & 0xff) : ((crc << 1) & 0xff);
+    }
+    return crc;
+  }
+
+  function drawBarcode(modeId, phaseId, frameId) {
+    const bandH = bandHeight(), cellW = W / 36;
+    BARCODE_BYTES[0] = (0xA << 4) | ((modeId & 0x3) << 2) | (phaseId & 0x3);
+    BARCODE_BYTES[1] = (frameId >> 8) & 0xff;
+    BARCODE_BYTES[2] = frameId & 0xff;
+    BARCODE_BYTES[3] = crc8(BARCODE_BYTES, 3);
+    for (let bi = 0; bi < 4; bi++) {
+      for (let bit = 7; bit >= 0; bit--) BARCODE_BITS[2 + bi * 8 + (7 - bit)] = (BARCODE_BYTES[bi] >> bit) & 1;
+    }
+    rect(0, 0, W, bandH + 4, "#000000");
+    for (let i = 0; i < 36; i++) rect(Math.floor(i * cellW), 0, Math.ceil(cellW), bandH, BARCODE_BITS[i] ? "#ffffff" : "#000000");
+  }
+
+  /* === 4. Shared Canvas Primitives & Cached 1px Chroma Tiles === */
+  const mono = (sz, w = 400) => `${w} ${sz}px ${MONO}`;
+  const sans = (sz, w = 400) => `${w} ${sz}px ${SANS}`;
+  const rect = (x, y, w, h, fill, stroke) => {
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+    if (stroke) {
+      const lw = Math.max(1, Math.round(uiScale()));
+      ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+      ctx.strokeRect(x + lw * 0.5, y + lw * 0.5, Math.max(0, w - lw), Math.max(0, h - lw));
+    }
+  };
+  const label = (str, x, y, fill, font, base = "top") => {
+    if (font) ctx.font = font;
+    ctx.textBaseline = base; ctx.fillStyle = fill; ctx.fillText(str, x, y);
+  };
+  function panel(x, y, w, h, bg, border, fn, r = 8) {
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = border; ctx.lineWidth = Math.max(1.5, Math.round(H * 0.0014)); ctx.stroke();
+    ctx.clip();
+    fn();
+    ctx.restore(); ctx.textBaseline = "top";
+  }
+
+  function setGlVisible(vis) {
+    if (glVisible !== vis) { glVisible = vis; glCanvas.style.display = vis ? "block" : "none"; }
+  }
+
+  function initNaturalGl() {
+    glCanvas.width = W;
+    glCanvas.height = H;
+    const g = glCanvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
+    if (!g) return;
+    const compile = (type, src) => {
+      const s = g.createShader(type);
+      g.shaderSource(s, src); g.compileShader(s);
+      return g.getShaderParameter(s, g.COMPILE_STATUS) ? s : null;
+    };
+    const vs = compile(g.VERTEX_SHADER,
+      `#version 300 es\nout vec2 vUv;\nvoid main(){vec2 p=vec2((gl_VertexID&1)<<2,(gl_VertexID&2)<<1)-1.0;vUv=vec2(p.x*0.5+0.5,0.5-p.y*0.5);gl_Position=vec4(p,0.0,1.0);}`);
+    const fs = compile(g.FRAGMENT_SHADER,
+      `#version 300 es\nprecision highp float;\nin vec2 vUv;\nout vec4 fragColor;\nuniform sampler2D uTex;\nuniform vec2 uScale;\nuniform vec2 uOffset;\nvoid main(){fragColor=texture(uTex,(vUv-0.5)*uScale+uOffset);}`);
+    if (!vs || !fs) return;
+    const prog = g.createProgram();
+    g.attachShader(prog, vs); g.attachShader(prog, fs); g.linkProgram(prog);
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) return;
+    g.useProgram(prog);
+    glScaleLoc = g.getUniformLocation(prog, "uScale");
+    glOffsetLoc = g.getUniformLocation(prog, "uOffset");
+    g.uniform1i(g.getUniformLocation(prog, "uTex"), 0);
+    glTex = g.createTexture();
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, glTex);
+    g.viewport(0, 0, W, H);
+    gl = g;
+  }
+
+  function uploadNaturalGlTexture(img) {
+    if (!gl || !glTex || glLost || glUploadFailed || gl.isContextLost()) return;
+    try {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      glReady = true;
+    } catch (_) {
+      glReady = false;
+      glUploadFailed = true;
+    }
+  }
+
+  glCanvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    glLost = true;
+    glReady = false;
+    stageClearedForGl = false;
+    setGlVisible(false);
+  });
+  glCanvas.addEventListener("webglcontextrestored", () => {
+    glLost = false;
+    glUploadFailed = false;
+    initNaturalGl();
+    if (naturalPhotoReady) uploadNaturalGlTexture(naturalPhoto);
+  });
+
+  let naturalPhotoReady = false, naturalPhotoError = false;
+  const naturalPhoto = new Image();
+  naturalPhoto.decoding = "async";
+  naturalPhoto.onload = () => {
+    if (naturalPhoto.naturalWidth > 0 && naturalPhoto.naturalHeight > 0) {
+      naturalPhotoReady = true;
+      naturalPhotoError = false;
+      if (gl && !glLost) uploadNaturalGlTexture(naturalPhoto);
+    } else {
+      naturalPhotoReady = false;
+      naturalPhotoError = true;
+    }
+  };
+  naturalPhoto.onerror = () => { naturalPhotoReady = false; naturalPhotoError = true; };
+
+  // Defer WebGL2 context creation and texture upload until Stage 04 so Stages 01-03 keep GPU/VRAM free for the encoder under test.
+  function ensureNaturalResources() {
+    if (!glInitAttempted) {
+      glInitAttempted = true;
+      initNaturalGl();
+    }
+    if (!naturalPhotoRequested) {
+      naturalPhotoRequested = true;
+      naturalPhoto.src = "./texture.avif";
+    } else if (naturalPhotoReady && gl && !glReady && !glLost && !glUploadFailed) {
+      uploadNaturalGlTexture(naturalPhoto);
+    }
+  }
+
+  function drawMirroredTexture(img, srcW, srcH, dx, dy, dw, dh, panU, panV, zoom) {
+    const baseW = Math.max(dw, dh * (srcW / srcH));
+    const tileW = baseW * zoom, tileH = tileW * (srcH / srcW);
+    const originX = dx + dw * 0.5 - panU * tileW, originY = dy + dh * 0.5 - panV * tileH;
+    const col0 = Math.floor((dx - originX) / tileW), col1 = Math.floor((dx + dw - originX) / tileW);
+    const row0 = Math.floor((dy - originY) / tileH), row1 = Math.floor((dy + dh - originY) / tileH);
+    ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
+    for (let r = row0; r <= row1; r++) {
+      const flipY = (r & 1) !== 0, ty = originY + r * tileH;
+      for (let c = col0; c <= col1; c++) {
+        const flipX = (c & 1) !== 0, tx = originX + c * tileW;
+        ctx.save();
+        ctx.translate(flipX ? tx + tileW : tx, flipY ? ty + tileH : ty);
+        ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+        ctx.drawImage(img, 0, 0, tileW + 0.5, tileH + 0.5);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  let rgGridTile = null, mcGridTile = null, cachedTileW = 0, cachedTileH = 0;
+  function makeMicroGrid(w, h, rgbA, rgbB) {
+    const off = document.createElement("canvas");
+    off.width = Math.max(2, w); off.height = Math.max(2, h);
+    const octx = off.getContext("2d"), img = octx.createImageData(off.width, off.height), d = img.data;
+    for (let y = 0; y < off.height; y++) {
+      for (let x = 0; x < off.width; x++) {
+        const c = ((x + y) & 1) ? rgbB : rgbA, idx = (y * off.width + x) * 4;
+        d[idx] = c[0]; d[idx + 1] = c[1]; d[idx + 2] = c[2]; d[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    return off;
+  }
+
+  function drawMicroGridPair(x, y, tileW, tileH, gap) {
+    const w = Math.max(16, Math.round(tileW)), h = Math.max(16, Math.round(tileH));
+    if (!rgGridTile || cachedTileW !== w || cachedTileH !== h) {
+      cachedTileW = w; cachedTileH = h;
+      rgGridTile = makeMicroGrid(w, h, [255, 23, 68], [0, 230, 118]);
+      mcGridTile = makeMicroGrid(w, h, [255, 0, 255], [0, 255, 255]);
+    }
+    const x0 = Math.floor(x), x1 = Math.floor(x + tileW + gap), y0 = Math.floor(y);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(rgGridTile, x0, y0, tileW, tileH);
+    ctx.drawImage(mcGridTile, x1, y0, tileW, tileH);
+    ctx.imageSmoothingEnabled = true;
+    rect(x0, y0, tileW, tileH, null, "rgba(255,255,255,0.22)");
+    rect(x1, y0, tileW, tileH, null, "rgba(255,255,255,0.22)");
+  }
+
+  function drawHeaderBar(x, y, w, h, title, tag, tagColor, isLight = false) {
+    const s = uiScale(), padX = Math.round(12 * s), fontSz = Math.round(13 * s);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    rect(x, y, w, h, isLight ? "#e2e8f0" : "#161b22");
+    rect(x, y + h - Math.max(1, Math.round(s)), w, Math.max(1, Math.round(s)), isLight ? "#cbd5e1" : "#30363d");
+    label(title, x + padX, y + h * 0.5, isLight ? "#111827" : "#e6edf3", mono(fontSz, 700), "middle");
+    if (tag && ctx.measureText(title).width + ctx.measureText(tag).width + padX * 2.5 <= w) {
+      label(tag, Math.floor(x + w - padX - ctx.measureText(tag).width), y + h * 0.5, tagColor, null, "middle");
+    }
+    ctx.restore();
+    ctx.textBaseline = "top";
+  }
+
+  function drawChromaSwatch(x, y, w, h, bg, fg, line1, line2, sz) {
+    const s = uiScale();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    rect(x, y, w, h, bg, fg);
+    const padX = Math.max(Math.round(8 * s), Math.round(sz * 0.6));
+    label(line1, x + padX, y + Math.max(Math.round(4 * s), Math.round(h * 0.16)), fg, mono(sz, 600));
+    label(line2, x + padX, y + Math.max(sz + Math.round(7 * s), Math.round(h * 0.54)), fg, mono(sz, 400));
+    ctx.restore();
+  }
+
+  function drawDarkRampAndWedge(x, y, w, gradH, wedgeH, gap) {
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, "#0d1117"); g.addColorStop(0.5, "#1f2937"); g.addColorStop(1, "#0f172a");
+    rect(x, y, w, gradH, g, "rgba(255,255,255,0.16)");
+    if (wedgeH >= 12) {
+      const wy = y + gradH + gap, sw = w / 16;
+      for (let s = 0; s < 16; s++) {
+        const t = s / 15;
+        rect(Math.floor(x + s * sw), wy, Math.ceil(sw), wedgeH, `rgb(${Math.round(8 + t * 34)},${Math.round(11 + t * 42)},${Math.round(16 + t * 56)})`);
+      }
+      rect(x, wy, w, wedgeH, null, "rgba(255,255,255,0.14)");
+    }
+  }
+
+  function drawSpecTable(x, y, w, rowH, colFracs, headers, rows, isLight) {
+    const s = uiScale(), fontSz = Math.round(13.5 * s), cellPad = Math.round(10 * s), sepH = Math.max(1, Math.round(s));
+    const textOff = Math.max(Math.round(3 * s), Math.floor((rowH - fontSz) * 0.5));
+    rect(x, y, w, rowH, isLight ? "#f1f5f9" : "#161b22");
+    ctx.font = mono(fontSz, 700);
+    for (let c = 0, cx = x; c < headers.length; c++) {
+      const cw = c === headers.length - 1 ? (x + w - cx) : Math.floor(w * colFracs[c]);
+      ctx.save(); ctx.beginPath(); ctx.rect(cx, y, cw, rowH); ctx.clip();
+      label(headers[c], cx + cellPad, y + textOff, isLight ? "#0f172a" : "#79c0ff");
+      ctx.restore();
+      cx += cw;
+    }
+    ctx.font = mono(fontSz, 400);
+    for (let r = 0; r < rows.length; r++) {
+      const ry = y + (r + 1) * rowH;
+      rect(x, ry, w, rowH, (r & 1) ? (isLight ? "#f8fafc" : "#0d1117") : (isLight ? "#ffffff" : "#111620"));
+      rect(x, ry, w, sepH, isLight ? "#cbd5e1" : "#21262d");
+      for (let c = 0, cx = x; c < rows[r].length; c++) {
+        const cw = c === rows[r].length - 1 ? (x + w - cx) : Math.floor(w * colFracs[c]);
+        const fg = c === 4 ? (isLight ? "#047857" : "#7ee787") : (c === 0 ? (isLight ? "#111827" : "#e6edf3") : (isLight ? "#334155" : "#9ca3af"));
+        ctx.save(); ctx.beginPath(); ctx.rect(cx, ry, cw, rowH); ctx.clip();
+        label(rows[r][c], cx + cellPad, ry + textOff, fg);
+        ctx.restore();
+        cx += cw;
+      }
+    }
+    rect(x, y, w, rowH * (rows.length + 1), null, isLight ? "#cbd5e1" : "#30363d");
+  }
+
+  function drawCodeBlock(x, y, w, h, scrollPx, fontSize, lineH, gutterW, gutterBg, divider, padDigits, padTop = 0) {
+    const s = uiScale();
+    const px = Math.round(scrollPx);
+    rect(x, y, gutterW, h, gutterBg);
+    if (divider) rect(x + gutterW, y, Math.max(1, Math.round(s)), h, divider);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.font = mono(fontSize); ctx.textBaseline = "top";
+    const startLine = Math.floor(px / lineH), offsetY = -(px % lineH);
+    const vis = Math.ceil(h / lineH) + 2;
+    const numOff = Math.round((padDigits === 2 ? 10 : 8) * s);
+    const codeOff = Math.round((padDigits === 2 ? 10 : 14) * s);
+    for (let i = 0; i < vis; i++) {
+      const lineNo = startLine + i, ly = y + padTop + offsetY + i * lineH;
+      if (ly + lineH < y || ly > y + h) continue;
+      const num = padDigits === 2 ? String(lineNo + 1).padStart(2, "0") : String(lineNo + 1).padStart(4, " ");
+      label(num, x + numOff, ly, "#6e7681");
+      label(CODE_LINES[lineNo % CODE_LINES.length], x + gutterW + codeOff, ly, SYNTAX_DARK[lineNo % SYNTAX_DARK.length]);
+    }
+    ctx.restore();
+  }
+
+  /* === 5. Unified Bottom-Left HUD (Stage Badge + 60-Slot Frame-Drop Sweeper) === */
+  const SYNC_LABELS = Array.from({ length: 60 }, (_, i) => `SYNC ${String(i).padStart(2, "0")}`);
+  const HOLD_LABELS = Array.from({ length: 60 }, (_, i) => `HOLD ${String(i).padStart(2, "0")}`);
+
+  function computeHudLayout() {
+    const fontSize = Math.max(15, Math.round(Math.min(H * 0.021, W * 0.012)));
+    const padX = Math.round(fontSize * 0.80), margin = Math.max(18, Math.round(H * 0.02));
+    const boxH = fontSize + Math.round(fontSize * 0.48) * 2;
+    const hudGap = Math.max(12, Math.round(14 * uiScale()));
+    const y = H - boxH - margin;
+    const badgeFont = mono(fontSize, 700);
+    mainCtx.font = badgeFont;
+    const badgeW = Math.ceil(mainCtx.measureText("01 · Code · 2x · #65535").width) + padX * 2;
+    const badgeX = margin;
+    const x = badgeX + badgeW + hudGap;
+    const availW = W - margin - x;
+    const boxW = availW < 200 ? 0 : Math.min(Math.round(W * 0.38), availW);
+    const totalW = boxW > 0 ? (badgeW + hudGap + boxW) : badgeW;
+    const radius = Math.round(boxH * 0.22);
+    const borderLw = Math.max(1.5, Math.round(H * 0.0014));
+    const clearPad = Math.ceil(borderLw) + 2;
+    const clearX = Math.max(0, badgeX - clearPad);
+    const clearY = Math.max(0, y - clearPad);
+    const clearW = Math.min(W - clearX, totalW + clearPad * 2);
+    const clearH = Math.min(H - clearY, boxH + clearPad * 2);
+
+    const sPadX = Math.max(12, Math.round(boxH * 0.26));
+    const dotR = Math.max(4, Math.round(boxH * 0.13));
+    const dotX = x + sPadX + dotR;
+    const dotY = y + boxH * 0.5;
+    const labelX = dotX + dotR + Math.round(sPadX * 0.65);
+    const labelY = y + boxH * 0.51;
+    const labelFont = mono(Math.max(11, Math.round(boxH * 0.26)), 700);
+    const tickFont = mono(Math.max(9, Math.round(boxH * 0.18)), 600);
+    mainCtx.font = labelFont;
+    const trackX = labelX + Math.ceil(mainCtx.measureText("SYNC 59").width) + sPadX;
+    const innerLeft = trackX + 1;
+    const innerRight = Math.max(innerLeft + 1, x + boxW - sPadX - 1);
+    const innerW = innerRight - innerLeft;
+    const slotStep = innerW / 60;
+    const slotW = Math.max(1, Math.min(slotStep, slotStep - Math.max(1, Math.round(slotStep * 0.24))));
+    const slotWCeil = Math.max(1, Math.min(Math.floor(innerW), Math.ceil(slotW)));
+    const slotSpan = Math.max(0, innerW - slotWCeil);
+    const barTop = y + Math.round(boxH * 0.17);
+    const barH = Math.round(boxH * 0.48);
+    const slotXs = new Int32Array(60);
+    for (let i = 0; i < 60; i++) slotXs[i] = Math.floor(innerLeft + (i / 59) * slotSpan);
+    mainCtx.font = tickFont;
+    const tickY = barTop + barH + Math.round(boxH * 0.08);
+    const ticks = SWEEPER_MARKS.map((m) => {
+      const str = String(m).padStart(2, "0");
+      const mx = slotXs[m];
+      const tx = m === 59 ? Math.max(trackX, Math.min(x + boxW - sPadX - mainCtx.measureText(str).width, mx)) : mx;
+      return { str, tx: tx - x, ty: tickY - y };
+    });
+
+    return {
+      fontSize, padX, margin, boxH, hudGap, y, badgeX, badgeW, x, boxW, totalW, radius,
+      badgeFont, labelFont, tickFont, borderLw, clearPad, clearX, clearY, clearW, clearH,
+      sPadX, dotR, dotX, dotY, labelX, labelY, trackX, slotStep, slotWCeil, barTop, barH, slotXs, ticks,
+    };
+  }
+
+  // Cache HUD geometry and static sweeper track offscreen to keep per-frame CPU/GPU overhead low for fair encoder benchmarks.
+  function getHudLayout() {
+    if (!hudLayout) hudLayout = computeHudLayout();
+    return hudLayout;
+  }
+
+  function getHudTrackCache(isHold, hb) {
+    const existing = isHold ? hudTrackHold : hudTrackNormal;
+    if (existing) return existing;
+    const padPx = hb.clearPad;
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.ceil(hb.boxW) + padPx * 2);
+    off.height = Math.max(1, Math.ceil(hb.boxH) + padPx * 2);
+    const prev = ctx;
+    ctx = off.getContext("2d", { alpha: true });
+    ctx.textBaseline = "top";
+    panel(padPx, padPx, hb.boxW, hb.boxH,
+      isHold ? "rgba(18, 30, 52, 0.97)" : "rgba(10, 14, 24, 0.97)",
+      isHold ? "rgba(96, 165, 250, 0.55)" : "rgba(255, 255, 255, 0.22)", () => {
+      const relBarTop = padPx + (hb.barTop - hb.y);
+      for (let i = 0; i < 60; i++) {
+        const sx = padPx + (hb.slotXs[i] - hb.x);
+        const major = (i % 5) === 0, h = major ? hb.barH : Math.round(hb.barH * 0.72);
+        rect(sx, relBarTop + Math.round((hb.barH - h) * 0.5), hb.slotWCeil, h,
+          major ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.11)");
+      }
+      ctx.font = hb.tickFont;
+      for (let i = 0; i < hb.ticks.length; i++) {
+        const tk = hb.ticks[i];
+        label(tk.str, padPx + tk.tx, padPx + tk.ty, "rgba(148,163,184,0.78)");
+      }
+    }, hb.radius);
+    ctx = prev;
+    const entry = { canvas: off, pad: padPx };
+    if (isHold) hudTrackHold = entry; else hudTrackNormal = entry;
+    return entry;
+  }
+
+  let lastMotionSlot = 0, lastMotionParity = 0;
+  function drawBottomHud(badgeText, badgeBg, frameId, isHold) {
+    if (!isHold) { lastMotionSlot = frameId % 60; lastMotionParity = frameId & 1; }
+    const slot = lastMotionSlot, parity = lastMotionParity;
+    const hb = getHudLayout();
+
+    panel(hb.badgeX, hb.y, hb.badgeW, hb.boxH, badgeBg, "rgba(255, 255, 255, 0.28)", () => {
+      ctx.font = hb.badgeFont;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(badgeText, hb.badgeX + hb.badgeW * 0.5, hb.y + hb.boxH * 0.52);
+    }, hb.radius);
+
+    if (hb.boxW <= 0) return;
+
+    const trackCache = getHudTrackCache(isHold, hb);
+    ctx.drawImage(trackCache.canvas, hb.x - trackCache.pad, hb.y - trackCache.pad);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(hb.x, hb.y, hb.boxW, hb.boxH);
+    ctx.clip();
+    ctx.beginPath(); ctx.arc(hb.dotX, hb.dotY, hb.dotR, 0, Math.PI * 2);
+    ctx.fillStyle = isHold ? "#60a5fa" : (parity ? "#38bdf8" : "#fbbf24"); ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.lineWidth = 1; ctx.stroke();
+
+    label(isHold ? HOLD_LABELS[slot] : SYNC_LABELS[slot], hb.labelX, hb.labelY,
+      isHold ? "#93c5fd" : "#e6edf3", hb.labelFont, "middle");
+
+    const sx = hb.slotXs[slot];
+    rect(sx - 1, hb.barTop - 2, hb.slotWCeil + 2, hb.barH + 4, isHold ? "#60a5fa" : "#22d3ee");
+    rect(sx, hb.barTop, hb.slotWCeil, hb.barH, "#ffffff");
+    ctx.restore();
+    ctx.textBaseline = "top";
+  }
+
+  /* === 6. Scenario 0: Code Scroll + Static Chroma/Banding Sidebar === */
+
+  function drawChromaBandingPanel(px, py, pw, ph, cycleIdx) {
+    const s = uiScale();
+    panel(px, py, pw, ph, "#0b0f17", "#30363d", () => {
+      ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+      const pad = Math.max(Math.round(14 * s), Math.round(pw * 0.044)), innerW = pw - pad * 2;
+      let cy = py + Math.round(pad * 0.85);
+
+      const titleText = "4:4:4 CHROMA & BANDING PROBE", tagText = "4:2:0 DETECTOR";
+      const hdrGap = Math.max(Math.round(12 * s), Math.round(pad * 0.65));
+      let hdrSize = Math.max(Math.round(10 * s), Math.min(Math.round(ph * 0.0165), Math.floor(innerW / 29)));
+      ctx.font = mono(hdrSize, 700);
+      const rawHdrW = ctx.measureText(titleText).width + ctx.measureText(tagText).width + hdrGap;
+      if (rawHdrW > innerW - Math.round(4 * s)) hdrSize = Math.max(Math.round(9 * s), Math.floor(hdrSize * ((innerW - Math.round(4 * s)) / rawHdrW) * 0.97));
+      label(titleText, px + pad, cy, "#e6edf3", mono(hdrSize, 700));
+      const titleW = ctx.measureText(titleText).width, tagW = ctx.measureText(tagText).width;
+      if (titleW + tagW + hdrGap <= innerW) label(tagText, Math.floor(px + pw - pad - tagW), cy, "#79c0ff");
+      cy += Math.round(hdrSize * 1.55);
+      rect(px + pad, cy, innerW, Math.max(1, Math.round(s)), "#21262d"); cy += Math.round(pad * 0.65);
+
+      const [s1a, s1b, s2b] = CHROMA_SWATCH_SETS[((cycleIdx % CHROMA_SWATCH_SETS.length) + CHROMA_SWATCH_SETS.length) % CHROMA_SWATCH_SETS.length];
+      let chromaFont = Math.max(Math.round(10 * s), Math.min(Math.round(ph * 0.0155), Math.floor(innerW / 27)));
+      ctx.font = mono(chromaFont, 600);
+      const maxSwatchW = Math.max(ctx.measureText(s1a).width, ctx.measureText(s1b).width, ctx.measureText(s2b).width);
+      const swatchAvailW = innerW - Math.max(Math.round(18 * s), Math.round(chromaFont * 1.4));
+      if (maxSwatchW > swatchAvailW) chromaFont = Math.max(Math.round(9 * s), Math.floor(chromaFont * (swatchAvailW / maxSwatchW) * 0.97));
+      const blockH = Math.round(chromaFont * 1.38 * 2.65);
+      drawChromaSwatch(px + pad, cy, innerW, blockH, "#0a1c44", "#ff2d55", s1a, s1b, chromaFont);
+      cy += blockH + Math.round(pad * 0.55);
+      drawChromaSwatch(px + pad, cy, innerW, blockH, "#4a0e1c", "#38bdf8", s1a, s2b, chromaFont);
+      cy += blockH + Math.round(pad * 0.75);
+
+      const gridGap = Math.max(Math.round(8 * s), Math.round(pad * 0.6));
+      let subSize = Math.max(Math.round(9 * s), Math.min(Math.round(chromaFont * 0.88), Math.floor(innerW / 27)));
+      ctx.font = mono(subSize, 600);
+      const gridHdr = "1px CHROMA MICRO-GRID (BLURS UNDER 4:2:0)";
+      if (ctx.measureText(gridHdr).width > innerW) subSize = Math.max(Math.round(9 * s), Math.floor(subSize * (innerW / ctx.measureText(gridHdr).width) * 0.97));
+      label(gridHdr, px + pad, cy, "#8b949e", mono(subSize, 600));
+      cy += Math.round(subSize * 1.4);
+      const tileW = Math.floor((innerW - gridGap) / 2);
+      const tileH = Math.max(Math.round(ph * 0.075), Math.min(Math.round(ph * 0.145), Math.floor((py + ph - pad - cy) * 0.24)));
+      drawMicroGridPair(px + pad, cy, tileW, tileH, gridGap);
+      cy += tileH + Math.round(subSize * 0.45);
+      const capSize = Math.max(Math.round(9 * s), Math.round(subSize * 0.92));
+      ctx.font = mono(capSize, 600);
+      const rgFull = "1px R/G (#ff1744/#00e676)", mcFull = "1px M/C (#ff00ff/#00ffff)";
+      const capFits = Math.max(ctx.measureText(rgFull).width, ctx.measureText(mcFull).width) <= tileW - Math.round(4 * s);
+      label(capFits ? rgFull : "1px R/G", px + pad, cy, "#8b949e", mono(capSize, 600));
+      label(capFits ? mcFull : "1px M/C", px + pad + tileW + gridGap, cy, "#8b949e");
+      cy += Math.round(subSize * 1.65);
+
+      ctx.font = mono(subSize, 600);
+      const gradFull = "8-BIT DARK GRADIENT (#0d1117 -> #1f2937 -> #0f172a)";
+      const gradLabel = ctx.measureText(gradFull).width <= innerW ? gradFull : "8-BIT DARK GRADIENT (#0d1117 -> #0f172a)";
+      label(gradLabel, px + pad, cy, "#8b949e");
+      cy += Math.round(subSize * 1.4);
+      const gradH = Math.max(Math.round(ph * 0.075), Math.min(Math.round(ph * 0.14), Math.floor((py + ph - pad - cy) * 0.34)));
+      const wedgeGap = Math.round(pad * 0.55);
+      const wedgeH = Math.max(Math.round(ph * 0.032), Math.min(Math.round(ph * 0.055), Math.floor((py + ph - pad - (cy + gradH + wedgeGap)) * 0.22)));
+      drawDarkRampAndWedge(px + pad, cy, innerW, gradH, wedgeH, wedgeGap);
+      cy += gradH + wedgeGap + (wedgeH >= 12 ? wedgeH + Math.round(pad * 0.85) : 0);
+
+      if (py + ph - pad - cy > Math.round(ph * 0.09)) {
+        label("1px HAIRLINE & SUBPIXEL GLYPH LADDER", px + pad, cy, "#8b949e", mono(subSize, 600));
+        cy += Math.round(subSize * 1.5);
+        const barH = Math.min(Math.round(ph * 0.055), Math.max(Math.round(ph * 0.028), Math.floor((py + ph - pad - cy) * 0.28)));
+        const halfW = Math.floor((innerW - gridGap) / 2);
+        rect(px + pad, cy, halfW, barH, "#000000"); rect(px + pad + halfW + gridGap, cy, halfW, barH, "#000000");
+        ctx.fillStyle = "#ffffff";
+        for (let lx = 0; lx < halfW; lx += 2) ctx.fillRect(Math.floor(px + pad + lx), cy, 1, barH);
+        for (let ly = 0; ly < barH; ly += 2) ctx.fillRect(Math.floor(px + pad + halfW + gridGap), cy + ly, halfW, 1);
+        cy += barH + Math.round(pad * 0.85);
+        for (const baseSz of [9, 10, 11, 12, 14, 16]) {
+          const ls = Math.round(baseSz * s);
+          if (cy + ls + Math.round(6 * s) > py + ph - pad) break;
+          label(`${String(ls).padStart(2, " ")}px  0O1lI|  fn(x)=>x*2  #ff2d55  4:4:4`, px + pad, cy, "#e6edf3", mono(ls));
+          cy += Math.round(ls * 1.62);
+        }
+      }
+      ctx.restore();
+    }, Math.max(8, Math.round(Math.min(pw, ph) * 0.025)));
+  }
+
+  function drawCodeScroll(topY, elapsedSec, frameId) {
+    const cycle = elapsedSec % 3.5, isStopped = cycle >= 2.0, cycleIdx = Math.floor(elapsedSec / 3.5), isFast = (cycleIdx % 2) === 0;
+    const swatchIdx = ((cycleIdx % CHROMA_SWATCH_SETS.length) + CHROMA_SWATCH_SETS.length) % CHROMA_SWATCH_SETS.length;
+
+    // Skip redrawing static pixels during STOP hold windows so the browser does not compete with the encoder under test.
+    if (isStopped) {
+      const stopKey = `stop:${cycleIdx}`;
+      if (paintStage === 0 && paintSubKey === stopKey && paintResizeVer === resizeVersion) return 1;
+    }
+
+    const baseDist = Math.max(1800, Math.round(H * 2.2)), fastDist = Math.round(baseDist * 2.2), cycleDist = isFast ? fastDist : baseDist;
+    const u = Math.min(1, cycle / 2.0);
+    const inCyclePx = isStopped ? cycleDist : Math.round(cycleDist * (u * u * (3 - 2 * u)));
+    const scrollPx = Math.round(Math.floor(cycleIdx / 2) * (fastDist + baseDist) + (isFast ? 0 : fastDist) + inCyclePx);
+
+    const hb = getHudLayout();
+    const { margin, boxH } = hb;
+    const sideW = Math.min(Math.round(W * 0.36), Math.max(Math.round(340 * uiScale()), Math.round(W * 0.31)));
+    const panelX = W - sideW - margin, panelY = topY + Math.round(margin * 0.75);
+    const panelH = Math.max(260, H - boxH - margin * 2 - panelY);
+    const codeAreaW = panelX - Math.round(margin * 0.75);
+    const fontSize = Math.max(13, Math.round(H * 0.017));
+
+    // Redraw only the scrolling code and HUD dirty regions after the static sidebar is painted, minimizing browser CPU/GPU load.
+    const needStatic = paintStage !== 0 || paintResizeVer !== resizeVersion || lastCodeSwatch !== swatchIdx;
+    if (needStatic) {
+      rect(0, topY, W, H - topY, "#0d1117");
+      drawChromaBandingPanel(panelX, panelY, sideW, panelH, swatchIdx);
+      lastCodeSwatch = swatchIdx;
+    } else {
+      rect(0, topY, codeAreaW, H - topY, "#0d1117");
+      const rightHudX = Math.max(codeAreaW, hb.clearX);
+      const rightHudW = (hb.clearX + hb.clearW) - rightHudX;
+      if (rightHudW > 0) rect(rightHudX, hb.clearY, rightHudW, hb.clearH, "#0d1117");
+    }
+
+    drawCodeBlock(0, topY, codeAreaW, H - topY, scrollPx, fontSize, Math.round(fontSize * 1.55), Math.round(fontSize * 4.2), "#161b22", null, 4);
+    const badge = isStopped ? `01 · Code · STOP c${cycleIdx}` : `01 · Code · ${isFast ? "2x" : "1x"} · #${String(frameId).padStart(5, "0")}`;
+    drawBottomHud(badge, isStopped ? "rgba(31, 111, 235, 0.94)" : "rgba(35, 134, 54, 0.94)", frameId, isStopped);
+    paintStage = 0;
+    paintSubKey = isStopped ? `stop:${cycleIdx}` : `scroll:${swatchIdx}`;
+    paintResizeVer = resizeVersion;
+    return isStopped ? 1 : 0;
+  }
+
+  /* === 7. Scenario 1: UI Motion (Dark QP-Pump + Light Cmd+Tab Scene Cut) === */
+  function drawStaticQpReferencePanel(px, py, pw, ph) {
+    const s = uiScale();
+    panel(px, py, pw, ph, "#0b0f17", "#30363d", () => {
+      const pad = Math.round(14 * s), hdrH = Math.round(34 * s), bodyY = py + hdrH, bodyH = ph - hdrH, innerW = pw - pad * 2;
+      const sepH = Math.max(1, Math.round(s));
+      drawHeaderBar(px, py, pw, hdrH, "STATIC IDE REFERENCE · 14px MONOSPACE (QP-PUMPING PROBE)", "0% MOTION · LOCKED", "#7ee787");
+      const codeH = Math.max(Math.round(150 * s), Math.floor(bodyH * 0.62));
+      const tableH = Math.max(Math.round(120 * s), bodyH - codeH);
+
+      rect(px, bodyY, pw, codeH, "#0d1117");
+      drawCodeBlock(px, bodyY, pw - Math.round(8 * s), codeH, 0, Math.round(14 * s), Math.round(21 * s), Math.round(46 * s), "#121720", "#21262d", 2, Math.round(10 * s));
+
+      const tblY = bodyY + codeH, tblPadY = Math.round(14 * s);
+      const rowCount = DARK_SPEC_ROWS.length + 1;
+      const rowH = Math.max(Math.round(22 * s), Math.floor((tableH - tblPadY * 2) / rowCount));
+      const tblTop = tblY + Math.max(tblPadY, Math.floor((tableH - rowH * rowCount) * 0.5));
+      rect(px, tblY, pw, sepH, "#21262d");
+      ctx.save(); ctx.beginPath(); ctx.rect(px, tblY + sepH, pw, Math.max(0, tableH - sepH)); ctx.clip();
+      drawSpecTable(px + pad, tblTop, innerW, rowH, [0.24, 0.19, 0.21, 0.20, 0.16], DARK_SPEC_HDR, DARK_SPEC_ROWS, false);
+      ctx.restore();
+    }, Math.round(8 * s));
+  }
+
+  function drawStaticLightDocPanel(px, py, pw, ph) {
+    const s = uiScale();
+    panel(px, py, pw, ph, "#ffffff", "#cbd5e1", () => {
+      const tabH = Math.round(36 * s), docPad = Math.round(24 * s), docInnerW = pw - docPad * 2, sepH = Math.max(1, Math.round(s));
+      rect(px, py, pw, tabH, "#e2e8f0");
+      const tab1W = Math.round(256 * s);
+      rect(px + Math.round(10 * s), py + Math.round(5 * s), tab1W, tabH - Math.round(5 * s), "#ffffff");
+      rect(px, py + tabH - sepH, pw, sepH, "#cbd5e1");
+      label("spec-v1.0.md · Soft Light", px + Math.round(20 * s), py + tabH * 0.54, "#111827", mono(Math.round(13 * s), 700), "middle");
+      const tab2X = px + Math.round(10 * s) + tab1W + Math.round(16 * s);
+      label("cad-grid.dxf", tab2X, py + tabH * 0.54, "#64748b", null, "middle");
+      const cutTag = "CMD+TAB CUT · I-FRAME TEST";
+      const cutTagW = ctx.measureText(cutTag).width;
+      if (tab2X + ctx.measureText("cad-grid.dxf").width + Math.round(24 * s) + cutTagW <= px + pw - Math.round(14 * s)) {
+        label(cutTag, Math.floor(px + pw - Math.round(14 * s) - cutTagW), py + tabH * 0.54, "#1d4ed8", null, "middle");
+      }
+
+      let dy = py + tabH + Math.round(20 * s);
+      const docTitle = "Remote Desktop I-Frame Burst & Text Recovery Spec";
+      let titleSz = Math.round(24 * s);
+      ctx.font = sans(titleSz, 700);
+      if (ctx.measureText(docTitle).width > docInnerW) titleSz = Math.max(Math.round(14 * s), Math.floor(titleSz * (docInnerW / ctx.measureText(docTitle).width) * 0.97));
+      label(docTitle, px + docPad, dy, "#111827", sans(titleSz, 700)); dy += Math.round(titleSz * 1.42);
+      const docSub = "DOC RDB-1.0 · SURFACE #f4f6f8 / INK #111827 · 0.4 Hz WCAG-SAFE SCENE CUT";
+      let subSz = Math.round(13 * s);
+      ctx.font = mono(subSz, 600);
+      if (ctx.measureText(docSub).width > docInnerW) subSz = Math.max(Math.round(10 * s), Math.floor(subSz * (docInnerW / ctx.measureText(docSub).width) * 0.97));
+      label(docSub, px + docPad, dy, "#4b5563", mono(subSz, 600)); dy += Math.round(subSz * 1.85);
+      rect(px + docPad, dy, docInnerW, sepH, "#e2e8f0"); dy += Math.round(16 * s);
+
+      let proseSz = Math.round(15.5 * s);
+      ctx.font = sans(proseSz);
+      let maxProseW = 0;
+      for (const line of LIGHT_PROSE) if (line) maxProseW = Math.max(maxProseW, ctx.measureText(line).width);
+      if (maxProseW > docInnerW) proseSz = Math.max(Math.round(11 * s), Math.floor(proseSz * (docInnerW / maxProseW) * 0.97));
+      ctx.font = sans(proseSz);
+      const proseStep = Math.round(proseSz * 1.45);
+      for (const line of LIGHT_PROSE) { if (line) label(line, px + docPad, dy, "#111827"); dy += line ? proseStep : Math.round(10 * s); }
+      dy += Math.round(10 * s);
+      const tblRowH = Math.round(30 * s);
+      drawSpecTable(px + docPad, dy, docInnerW, tblRowH, [0.26, 0.20, 0.22, 0.18, 0.14], LIGHT_SPEC_HDR, LIGHT_SPEC_ROWS, true);
+      dy += tblRowH * (LIGHT_SPEC_ROWS.length + 1) + Math.round(18 * s);
+
+      const footerH = Math.round(38 * s), codeLineH = Math.round(20 * s);
+      const codeBoxH = Math.max(Math.round(48 * s), py + ph - footerH - dy);
+      rect(px + docPad, dy, docInnerW, codeBoxH, "#f8fafc", "#cbd5e1");
+      ctx.save(); ctx.beginPath(); ctx.rect(px + docPad + Math.round(2 * s), dy + Math.round(2 * s), docInnerW - Math.round(4 * s), codeBoxH - Math.round(4 * s)); ctx.clip();
+      ctx.font = mono(Math.round(13.5 * s));
+      for (let i = 0, n = Math.min(Math.floor((codeBoxH - Math.round(14 * s)) / codeLineH), CODE_LINES.length); i < n; i++) {
+        label(CODE_LINES[i], px + docPad + Math.round(12 * s), dy + Math.round(9 * s) + i * codeLineH, SYNTAX_LIGHT[i % SYNTAX_LIGHT.length]);
+      }
+      ctx.restore();
+      label("github.com/LewisOrton/remote-desktop-benchmark · lewiso.com", px + docPad, py + ph - Math.round(24 * s), "#64748b", mono(Math.round(13 * s)));
+    }, Math.round(8 * s));
+  }
+
+  function drawDiagGridPane(px, py, pw, ph, elapsedSec, isLight) {
+    const s = uiScale();
+    panel(px, py, pw, ph, isLight ? "#ffffff" : "#0b0f17", isLight ? "#cbd5e1" : "#30363d", () => {
+      const hdrH = Math.round(32 * s), viewY = py + hdrH, viewH = ph - hdrH;
+      const baseSpeedX = isLight ? 165 : 195, baseSpeedY = isLight ? 128 : 152;
+      const speedX = baseSpeedX * s, speedY = baseSpeedY * s;
+      ctx.save(); ctx.beginPath(); ctx.rect(px, viewY, pw, viewH); ctx.clip();
+      rect(px, viewY, pw, viewH, isLight ? "#f8fafc" : "#090d14");
+
+      const step = Math.round(32 * s), ox = ((elapsedSec * speedX) % step + step) % step, oy = ((elapsedSec * speedY) % step + step) % step;
+      ctx.lineWidth = Math.max(1, Math.round(s)); ctx.strokeStyle = isLight ? "#cbd5e1" : "#1f2937"; ctx.beginPath();
+      for (let gx = px - step + ox; gx <= px + pw + step; gx += step) { const x0 = Math.floor(gx) + 0.5; ctx.moveTo(x0, viewY); ctx.lineTo(x0, viewY + viewH); }
+      for (let gy = viewY - step + oy; gy <= viewY + viewH + step; gy += step) { const y0 = Math.floor(gy) + 0.5; ctx.moveTo(px, y0); ctx.lineTo(px + pw, y0); }
+      ctx.stroke();
+
+      const diagStep = Math.round(64 * s), dOff = (((elapsedSec * (speedX + speedY) * 0.5) % diagStep) + diagStep) % diagStep;
+      ctx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.28)" : "rgba(56, 189, 248, 0.30)"; ctx.beginPath();
+      for (let d = -viewH - diagStep; d < pw + viewH + diagStep; d += diagStep) {
+        const sx = Math.floor(px + d + dOff) + 0.5;
+        ctx.moveTo(sx, viewY); ctx.lineTo(sx - viewH, viewY + viewH);
+      }
+      ctx.stroke();
+
+      const cellW = Math.round(192 * s), cellH = Math.round(128 * s);
+      const nxOff = ((elapsedSec * speedX) % cellW + cellW) % cellW, nyOff = ((elapsedSec * speedY) % cellH + cellH) % cellH;
+      const baseCol = Math.floor((elapsedSec * speedX) / cellW), baseRow = Math.floor((elapsedSec * speedY) / cellH);
+      const arm = Math.round(10 * s), circR = Math.round(22 * s), diamR = Math.round(18 * s);
+      ctx.font = mono(Math.round(13 * s), 600); ctx.textBaseline = "top";
+      for (let r = -1; r <= Math.ceil(viewH / cellH) + 1; r++) {
+        for (let c = -1; c <= Math.ceil(pw / cellW) + 1; c++) {
+          const cx = Math.floor(px + c * cellW + nxOff) + 0.5, cy = Math.floor(viewY + r * cellH + nyOff) + 0.5;
+          const idX = ((c - baseCol) % 99 + 99) % 99, idY = ((r - baseRow) % 99 + 99) % 99;
+          ctx.strokeStyle = isLight ? "#0f172a" : "#38bdf8"; ctx.beginPath();
+          ctx.moveTo(cx - arm, cy); ctx.lineTo(cx + arm, cy); ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy + arm);
+          if (isLight) { ctx.moveTo(cx + circR, cy); ctx.arc(cx, cy, circR, 0, Math.PI * 2); }
+          else { ctx.moveTo(cx, cy - diamR); ctx.lineTo(cx + diamR, cy); ctx.lineTo(cx, cy + diamR); ctx.lineTo(cx - diamR, cy); ctx.closePath(); }
+          ctx.stroke();
+          const idStr = `${String(idX).padStart(2, "0")},${String(idY).padStart(2, "0")}`;
+          const tag = isLight ? `${CAD_TAGS[(idX + idY) % CAD_TAGS.length]} (${idStr})` : `N[${idStr}] 1px`;
+          rect(Math.floor(cx + 14 * s), Math.floor(cy - 16 * s), Math.ceil(ctx.measureText(tag).width) + Math.round(10 * s), Math.round(20 * s), isLight ? "rgba(255,255,255,0.88)" : "rgba(11,15,23,0.88)");
+          label(tag, Math.floor(cx + 19 * s), Math.floor(cy - 13 * s), isLight ? "#111827" : "#e6edf3");
+        }
+      }
+      ctx.restore();
+      drawHeaderBar(px, py, pw, hdrH, isLight ? "CAD 1px WIREFRAME · DIAGONAL PAN" : "DIAG 1px HAIRLINE GRID · MOTION PROBE",
+        `${baseSpeedX}x${baseSpeedY} px/s`, isLight ? "#1d4ed8" : "#38bdf8", isLight);
+    }, Math.round(8 * s));
+  }
+
+  function drawUiMotion(topY, elapsedSec, frameId) {
+    const s = uiScale(), cycleSec = elapsedSec % 5.0, isLightCut = cycleSec >= 2.5;
+    const hb = getHudLayout(), { margin, boxH, clearPad } = hb;
+    const pad = Math.max(Math.round(14 * s), Math.round(margin * 0.8)), contentTop = topY + pad;
+    const contentH = Math.max(Math.round(260 * s), H - boxH - margin - pad - contentTop), contentW = W - margin * 2;
+
+    if (!isLightCut) {
+      // Half 1 (0.0s - 2.5s): Dark IDE QP-Pumping + Oscillators + Diagonal 1px Hairline Grid
+      const leftW = Math.floor((contentW - pad) * 0.60), rightW = contentW - pad - leftW, rightX = margin + leftW + pad;
+      // Redraw only the animated right-hand panes and HUD so static reference text does not waste browser CPU/GPU during encoding.
+      if (paintStage !== 1 || paintSubKey !== "dark" || paintResizeVer !== resizeVersion) {
+        rect(0, topY, W, H - topY, "#0d1117");
+        drawStaticQpReferencePanel(margin, contentTop, leftW, contentH);
+        paintStage = 1;
+        paintSubKey = "dark";
+        paintResizeVer = resizeVersion;
+      } else {
+        rect(rightX - clearPad, contentTop - clearPad, rightW + clearPad * 2, contentH + clearPad * 2, "#0d1117");
+        rect(hb.clearX, hb.clearY, hb.clearW, hb.clearH, "#0d1117");
+      }
+
+      const subGap = Math.max(Math.round(10 * s), Math.round(pad * 0.72)), hdrH = Math.round(32 * s);
+      const logH = Math.floor((contentH - subGap * 2) * 0.34), sparkH = Math.floor((contentH - subGap * 2) * 0.26);
+
+      panel(rightX, contentTop, rightW, logH, "#0b0f17", "#30363d", () => {
+        const lineH = Math.round(21 * s), scrollPx = elapsedSec * 180 * s, startLog = Math.floor(scrollPx / lineH), offY = -(scrollPx % lineH);
+        ctx.save(); ctx.beginPath(); ctx.rect(rightX, contentTop + hdrH, rightW, logH - hdrH); ctx.clip();
+        ctx.font = mono(Math.round(13.5 * s));
+        for (let i = 0, n = Math.ceil((logH - hdrH) / lineH) + 2; i < n; i++) {
+          const idx = startLog + i, ly = contentTop + hdrH + Math.round(5 * s) + offY + i * lineH;
+          if (ly + lineH < contentTop + hdrH || ly > contentTop + logH) continue;
+          const e = LOG_STREAMS[((idx % LOG_STREAMS.length) + LOG_STREAMS.length) % LOG_STREAMS.length];
+          label(`${10000 + (idx * 17) % 89999}ms`, rightX + Math.round(12 * s), ly, "#6e7681");
+          label(e[0], rightX + Math.round(84 * s), ly, e[1]);
+          label(`${e[2]} #${idx & 0xfff}`, rightX + Math.round(146 * s), ly, "#aeb7c2");
+        }
+        ctx.restore();
+        drawHeaderBar(rightX, contentTop, rightW, hdrH, "HIGH-SPEED LOG STREAM · LOCAL MOTION", "180 px/s", "#fbbf24");
+      }, Math.round(8 * s));
+
+      const r2Y = contentTop + logH + subGap;
+      panel(rightX, r2Y, rightW, sparkH, "#0b0f17", "#30363d", () => {
+        drawHeaderBar(rightX, r2Y, rightW, hdrH, "OSCILLATORS · MULTI-FREQUENCY", `t=${cycleSec.toFixed(2)}s`, "#f472b6");
+        const spX = rightX + Math.round(12 * s), spY = r2Y + hdrH + Math.round(8 * s), spH = sparkH - hdrH - Math.round(16 * s), waveW = rightW - Math.round(24 * s);
+        ctx.strokeStyle = "#21262d"; ctx.lineWidth = Math.max(1, Math.round(s));
+        ctx.beginPath(); ctx.moveTo(spX, Math.floor(spY + spH * 0.5) + 0.5); ctx.lineTo(spX + waveW, Math.floor(spY + spH * 0.5) + 0.5); ctx.stroke();
+        for (const wv of WAVES) {
+          ctx.beginPath(); ctx.strokeStyle = wv.color; ctx.lineWidth = Math.max(2, Math.round(2 * s));
+          for (let k = 0; k < 80; k++) {
+            const u = k / 79, wy = spY + spH * 0.5 + (Math.sin(elapsedSec * wv.freq + u * 18 + wv.phase) * 0.72 + Math.cos(elapsedSec * wv.freq * 1.45 - u * 29) * 0.28) * (spH * wv.amp);
+            if (k === 0) ctx.moveTo(spX + u * waveW, wy); else ctx.lineTo(spX + u * waveW, wy);
+          }
+          ctx.stroke();
+        }
+      }, Math.round(8 * s));
+
+      drawDiagGridPane(rightX, r2Y + sparkH + subGap, rightW, contentH - subGap * 2 - logH - sparkH, elapsedSec, false);
+      drawBottomHud("02 · UI · QP-Pump", "rgba(15, 23, 42, 0.94)", frameId, false);
+      return 0;
+    }
+
+    // Half 2 (2.5s - 5.0s): WCAG-Safe Cmd+Tab Soft Light Document Scene Cut
+    const leftW = Math.floor((contentW - pad) * 0.54), rightW = contentW - pad - leftW, rightX = margin + leftW + pad;
+    // Dirty-region redraw for animated right-hand panes only, keeping browser overhead minimal for repeatable benchmarks.
+    if (paintStage !== 1 || paintSubKey !== "light" || paintResizeVer !== resizeVersion) {
+      rect(0, topY, W, H - topY, "#f4f6f8");
+      drawStaticLightDocPanel(margin, contentTop, leftW, contentH);
+      paintStage = 1;
+      paintSubKey = "light";
+      paintResizeVer = resizeVersion;
+    } else {
+      rect(rightX - clearPad, contentTop - clearPad, rightW + clearPad * 2, contentH + clearPad * 2, "#f4f6f8");
+      rect(hb.clearX, hb.clearY, hb.clearW, hb.clearH, "#f4f6f8");
+    }
+
+    const subGap = Math.max(Math.round(12 * s), Math.round(pad * 0.8)), dashH = Math.floor((contentH - subGap) * 0.47);
+    panel(rightX, contentTop, rightW, dashH, "#e2e8f0", "#cbd5e1", () => {
+      const dHdrH = Math.round(32 * s), cPad = Math.round(14 * s), panX = Math.sin(elapsedSec * 3.4) * 28 * s, panY = Math.cos(elapsedSec * 2.6) * 12 * s;
+      const cardW = (rightW - cPad * 3) / 2, cardH = (dashH - dHdrH - cPad * 3) / 2;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const idx = r * 2 + c, cx = rightX + cPad + c * (cardW + cPad) + panX * (r === 0 ? 1 : -0.8), cy = contentTop + dHdrH + cPad + r * (cardH + cPad) + panY;
+          const rx = Math.floor(cx), ry = Math.floor(cy), rw = Math.floor(cardW), rh = Math.floor(cardH);
+          ctx.save(); ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
+          rect(rx, ry, rw, rh, "#ffffff", "#94a3b8");
+          label(CARD_TITLES[idx], rx + Math.round(12 * s), ry + Math.round(11 * s), "#111827", sans(Math.round(15.5 * s), 700));
+          label(`f=${frameId} · t=${cycleSec.toFixed(2)}s`, rx + Math.round(12 * s), ry + Math.round(33 * s), "#475569", mono(Math.round(13.5 * s)));
+          ctx.beginPath(); ctx.strokeStyle = CARD_ACCENTS[idx]; ctx.lineWidth = Math.max(2, Math.round(2 * s));
+          for (let k = 0; k < 36; k++) {
+            const sx = rx + Math.round(12 * s) + (k / 35) * (rw - Math.round(24 * s)), sy = ry + rh * 0.74 + Math.sin(elapsedSec * 7.2 + k * 0.38 + idx * 1.4) * (rh * 0.16);
+            if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      drawHeaderBar(rightX, contentTop, rightW, dHdrH, "2D DASHBOARD CARDS · LIGHT MOTION", `${targetFps}Hz`, "#059669", true);
+    }, Math.round(8 * s));
+
+    drawDiagGridPane(rightX, contentTop + dashH + subGap, rightW, contentH - subGap - dashH, elapsedSec, true);
+    drawBottomHud("02 · UI · Light Cut", "rgba(15, 23, 42, 0.94)", frameId, false);
+    return 0;
+  }
+
+  /* === 8. Scenario 2: Video Motion (Zero-Alloc 3D Spiky Sphere) === */
+  // Precompute unit-sphere vertex constants, HSL LUTs, and gradients to avoid per-frame allocations and keep CPU/GPU free for the encoder.
+  const RINGS = 24, SEGS = 36, V_STRIDE = SEGS + 1, V_COUNT = (RINGS + 1) * V_STRIDE, F_COUNT = RINGS * SEGS;
+  const sphereSx = new Float32Array(V_COUNT), sphereSy = new Float32Array(V_COUNT), sphereSz = new Float32Array(V_COUNT);
+  const sphereSx95 = new Float32Array(V_COUNT), sphereSy95 = new Float32Array(V_COUNT), sphereSz85 = new Float32Array(V_COUNT);
+  const sphereSz15Sy125 = new Float32Array(V_COUNT), sphereSx135 = new Float32Array(V_COUNT), spherePhiTheta = new Float32Array(V_COUNT);
+  for (let r = 0, vi = 0; r <= RINGS; r++) {
+    const phi = (r / RINGS) * Math.PI, sinP = Math.sin(phi), cosP = Math.cos(phi);
+    for (let c = 0; c <= SEGS; c++, vi++) {
+      const theta = (c / SEGS) * Math.PI * 2;
+      const sx = sinP * Math.cos(theta), sy = cosP, sz = sinP * Math.sin(theta);
+      sphereSx[vi] = sx; sphereSy[vi] = sy; sphereSz[vi] = sz;
+      sphereSx95[vi] = sx * 9.5; sphereSy95[vi] = sy * 9.5; sphereSz85[vi] = sz * 8.5;
+      sphereSz15Sy125[vi] = sz * 15.0 + sy * 12.5; sphereSx135[vi] = sx * 13.5;
+      spherePhiTheta[vi] = phi * 13.0 + theta * 11.0;
+    }
+  }
+  const quadV0 = new Uint16Array(F_COUNT), quadV1 = new Uint16Array(F_COUNT), quadV2 = new Uint16Array(F_COUNT), quadV3 = new Uint16Array(F_COUNT);
+  const quadHueOff = new Float32Array(F_COUNT);
+  for (let r = 0, fi = 0; r < RINGS; r++) {
+    for (let c = 0; c < SEGS; c++, fi++) {
+      const i0 = r * V_STRIDE + c;
+      quadV0[fi] = i0; quadV1[fi] = i0 + 1; quadV2[fi] = i0 + V_STRIDE + 1; quadV3[fi] = i0 + V_STRIDE;
+      quadHueOff[fi] = r * 15 + c * 11;
+    }
+  }
+  // Precomputed bounded HSL LUTs (zero per-frame color string allocations)
+  const HUE_BUCKETS = 72, LIT_BUCKETS = 24;
+  const FILL_LUT = new Array(HUE_BUCKETS * LIT_BUCKETS);
+  const STROKE_LUT = new Array(HUE_BUCKETS);
+  for (let h = 0; h < HUE_BUCKETS; h++) {
+    const deg = Math.round((h / HUE_BUCKETS) * 360);
+    STROKE_LUT[h] = `hsla(${(deg + 45) % 360}, 98%, 85%, 0.55)`;
+    for (let l = 0; l < LIT_BUCKETS; l++) {
+      const litVal = Math.round(18 + (l / (LIT_BUCKETS - 1)) * 68);
+      FILL_LUT[h * LIT_BUCKETS + l] = `hsl(${deg}, 88%, ${litVal}%)`;
+    }
+  }
+  const VIDEO_GRAD_BUCKETS = 36;
+  function ensureVideoGradients(topY, baseR) {
+    if (videoGradResizeVer === resizeVersion && videoBgGrads && videoGlowGrads) return;
+    videoGradResizeVer = resizeVersion;
+    videoBgGrads = new Array(VIDEO_GRAD_BUCKETS);
+    videoGlowGrads = new Array(VIDEO_GRAD_BUCKETS);
+    for (let i = 0; i < VIDEO_GRAD_BUCKETS; i++) {
+      const h0 = (i / VIDEO_GRAD_BUCKETS) * 360;
+      const bg = mainCtx.createLinearGradient(0, topY, W, H);
+      bg.addColorStop(0.00, `hsl(${h0}, 66%, 13%)`);
+      bg.addColorStop(0.35, `hsl(${(h0 + 70) % 360}, 70%, 19%)`);
+      bg.addColorStop(0.70, `hsl(${(h0 + 150) % 360}, 68%, 16%)`);
+      bg.addColorStop(1.00, `hsl(${(h0 + 230) % 360}, 72%, 10%)`);
+      videoBgGrads[i] = bg;
+
+      const glow = mainCtx.createRadialGradient(0, 0, baseR * 0.15, 0, 0, baseR * 1.85);
+      glow.addColorStop(0.00, `hsla(${(h0 + 190) % 360}, 95%, 68%, 0.60)`);
+      glow.addColorStop(0.55, `hsla(${(h0 + 280) % 360}, 88%, 50%, 0.24)`);
+      glow.addColorStop(1.00, "rgba(0,0,0,0)");
+      videoGlowGrads[i] = glow;
+    }
+  }
+
+  // Reusable per-frame projection & depth-sort buffers (zero per-frame allocations)
+  const projX = new Float32Array(V_COUNT), projY = new Float32Array(V_COUNT), projZ = new Float32Array(V_COUNT), projN = new Float32Array(V_COUNT);
+  const faceZ = new Float32Array(F_COUNT), faceN = new Float32Array(F_COUNT), visOrder = new Int32Array(F_COUNT);
+  const SORT_GAPS = [132, 57, 23, 10, 4, 1];
+
+  function drawVideoMotion(topY, elapsedSec, frameId) {
+    paintStage = 2; paintSubKey = ""; paintResizeVer = resizeVersion;
+    const viewH = H - topY, h0 = (elapsedSec * 110) % 360;
+    const cx = W * (0.5 + 0.30 * Math.sin(elapsedSec * 5.2) + 0.05 * Math.cos(elapsedSec * 11.4));
+    const cy = topY + viewH * (0.46 + 0.20 * Math.cos(elapsedSec * 4.3) + 0.04 * Math.sin(elapsedSec * 9.8));
+    const baseR = Math.min(W, viewH) * 0.23, invBaseR = 1 / baseR, camDist = baseR * 4.2;
+
+    ensureVideoGradients(topY, baseR);
+    const gradIdx = ((h0 * (VIDEO_GRAD_BUCKETS / 360)) | 0) % VIDEO_GRAD_BUCKETS;
+    rect(0, topY, W, viewH, videoBgGrads[gradIdx]);
+
+    // Perspective racing ground grid & radial speed streaks
+    const horizonY = topY + viewH * 0.48;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.42)"; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = -12; i <= 12; i++) { ctx.moveTo(W * 0.5 + i * 16, horizonY); ctx.lineTo(W * 0.5 + i * (W * 0.13), H); }
+    for (let k = 0, zp = (elapsedSec * 7.5) % 1; k < 16; k++) { const p = (k + zp) / 16, y = horizonY + p * p * (H - horizonY); ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)"; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let s = 0; s < 36; s++) {
+      const ang = (s / 36) * Math.PI * 2 + elapsedSec * 1.9, r0 = ((elapsedSec * 780 + s * 59) % (W * 0.58)) + 50, r1 = r0 + 78;
+      ctx.moveTo(W * 0.5 + Math.cos(ang) * r0, horizonY + Math.sin(ang) * r0 * 0.6);
+      ctx.lineTo(W * 0.5 + Math.cos(ang) * r1, horizonY + Math.sin(ang) * r1 * 0.6);
+    }
+    ctx.stroke();
+
+    // Cached radial halo translated to sphere center
+    const glowR = baseR * 1.85;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = videoGlowGrads[gradIdx];
+    ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const cosY = Math.cos(elapsedSec * 5.4), sinY = Math.sin(elapsedSec * 5.4);
+    const cosX = Math.cos(elapsedSec * 3.7), sinX = Math.sin(elapsedSec * 3.7);
+    const cosZ = Math.cos(elapsedSec * 2.1), sinZ = Math.sin(elapsedSec * 2.1);
+    const t9 = elapsedSec * 9.0, t72 = elapsedSec * 7.2, t64 = elapsedSec * 6.4, t128 = elapsedSec * 12.8, t102 = elapsedSec * 10.2, t15 = elapsedSec * 15.0;
+
+    for (let i = 0; i < V_COUNT; i++) {
+      const w1 = Math.sin(sphereSx95[i] + t9) * Math.cos(sphereSy95[i] - t72) * Math.sin(sphereSz85[i] + t64);
+      const w2 = Math.sin(sphereSz15Sy125[i] + t128) * Math.cos(sphereSx135[i] - t102);
+      const aw1 = w1 < 0 ? -w1 : w1;
+      const n = aw1 * Math.sqrt(aw1) * 0.48 + (w2 > 0 ? Math.pow(w2, 1.9) * 0.38 : 0) - 0.12 + 0.09 * Math.sin(spherePhiTheta[i] + t15);
+      const rad = baseR * (1.0 + n), x = sphereSx[i] * rad, y = sphereSy[i] * rad, z = sphereSz[i] * rad;
+      const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+      const persp = camDist / (camDist - z2);
+      projX[i] = cx + (x1 * cosZ - y2 * sinZ) * persp;
+      projY[i] = cy + (x1 * sinZ + y2 * cosZ) * persp;
+      projZ[i] = z2; projN[i] = n;
+    }
+
+    // Backface cull & in-place Ciura Shell sort (zero allocations)
+    const cullZ = -baseR * 0.22;
+    let visCount = 0;
+    for (let f = 0; f < F_COUNT; f++) {
+      const i0 = quadV0[f], i1 = quadV1[f], i2 = quadV2[f], i3 = quadV3[f];
+      const az = (projZ[i0] + projZ[i1] + projZ[i2] + projZ[i3]) * 0.25;
+      if (az < cullZ) continue;
+      faceZ[f] = az; faceN[f] = (projN[i0] + projN[i1] + projN[i2] + projN[i3]) * 0.25;
+      visOrder[visCount++] = f;
+    }
+    for (let g = 0; g < SORT_GAPS.length; g++) {
+      const gap = SORT_GAPS[g];
+      for (let i = gap; i < visCount; i++) {
+        const f = visOrder[i], z = faceZ[f];
+        let j = i;
+        while (j >= gap && faceZ[visOrder[j - gap]] > z) { visOrder[j] = visOrder[j - gap]; j -= gap; }
+        visOrder[j] = f;
+      }
+    }
+
+    const hueScale = HUE_BUCKETS / 360, litScale = (LIT_BUCKETS - 1) / 68;
+    ctx.lineWidth = 0.85;
+    for (let k = 0; k < visCount; k++) {
+      const f = visOrder[k], az = faceZ[f], an = faceN[f];
+      const hue = (h0 + quadHueOff[f] + an * 240 + 720) % 360;
+      const hbIdx = ((hue * hueScale) | 0) % HUE_BUCKETS;
+      const litNorm = (22 + az * invBaseR * 30 + an * 42) * litScale;
+      const lbIdx = litNorm <= 0 ? 0 : (litNorm >= LIT_BUCKETS - 1 ? LIT_BUCKETS - 1 : (litNorm + 0.5) | 0);
+      const i0 = quadV0[f], i1 = quadV1[f], i2 = quadV2[f], i3 = quadV3[f];
+      ctx.fillStyle = FILL_LUT[hbIdx * LIT_BUCKETS + lbIdx];
+      ctx.strokeStyle = STROKE_LUT[hbIdx];
+      ctx.beginPath();
+      ctx.moveTo(projX[i0], projY[i0]); ctx.lineTo(projX[i1], projY[i1]);
+      ctx.lineTo(projX[i2], projY[i2]); ctx.lineTo(projX[i3], projY[i3]);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    drawBottomHud("03 · 3D · Sphere", "rgba(10, 14, 24, 0.90)", frameId, false);
+    return 0;
+  }
+
+  /* === 9. Scenario 3: Natural Texture (GPU WebGL2 Mirrored Pan & Zoom) === */
+  function drawNaturalTexture(topY, elapsedSec, frameId) {
+    paintStage = 3; paintSubKey = ""; paintResizeVer = resizeVersion;
+    ensureNaturalResources();
+    const cIdx = Math.floor(elapsedSec / 5.0), c = elapsedSec - cIdx * 5.0;
+    let zoom, burst;
+    if (c < 1.3) {
+      const u = c / 1.3;
+      zoom = 0.42 + 1.16 * u * u * (3 - 2 * u) + 0.585 * u * u * (u - 1);
+      burst = 0.70 * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    } else if (c < 3.5) {
+      const u = (c - 1.3) / 2.2;
+      zoom = 1.58 + 0.64 * u * u * (3 - 2 * u) + 0.99 * u * (1 - u) * (1 - u);
+      burst = 0.70;
+    } else {
+      const u = (c - 3.5) / 1.5;
+      const e = 0.5 - 0.5 * Math.cos(Math.PI * u);
+      zoom = 2.22 - 1.80 * e;
+      burst = 0.70 + 0.60 * e;
+    }
+    const panPhase = cIdx * 2.5 + 0.24 * c + burst;
+    const panU = panPhase * 0.85 + 0.06 * Math.sin(elapsedSec * 1.1);
+    const panV = panPhase * 0.62 + 0.05 * Math.cos(elapsedSec * 0.9);
+    if (gl && glReady && naturalPhotoReady) {
+      setGlVisible(true);
+      const srcW = naturalPhoto.naturalWidth, srcH = naturalPhoto.naturalHeight;
+      const baseW = Math.max(W, H * (srcW / srcH));
+      const tileW = baseW * zoom, tileH = tileW * (srcH / srcW);
+      gl.uniform2f(glScaleLoc, W / tileW, H / tileH);
+      gl.uniform2f(glOffsetLoc, panU, panV);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!stageClearedForGl) {
+        ctx.clearRect(0, 0, W, H);
+        stageClearedForGl = true;
+      } else {
+        ctx.clearRect(0, 0, W, topY);
+        const hb = getHudLayout();
+        ctx.clearRect(hb.clearX, hb.clearY, hb.clearW, hb.clearH);
+      }
+    } else {
+      setGlVisible(false);
+      stageClearedForGl = false;
+      rect(0, 0, W, H, "#08110c");
+      if (naturalPhotoReady) {
+        drawMirroredTexture(naturalPhoto, naturalPhoto.naturalWidth, naturalPhoto.naturalHeight, 0, 0, W, H, panU, panV, zoom);
+      } else if (naturalPhotoError) {
+        const s = uiScale();
+        const msg = "Texture unavailable — serve this directory over HTTP (e.g. python3 -m http.server) to load texture.avif";
+        let sz = Math.round(18 * s);
+        ctx.font = sans(sz, 600);
+        const maxW = W * 0.84;
+        const tw = ctx.measureText(msg).width;
+        if (tw > maxW) sz = Math.max(12, Math.floor(sz * (maxW / tw)));
+        ctx.save();
+        ctx.font = sans(sz, 600);
+        ctx.fillStyle = "#d1fae5";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(msg, W * 0.5, topY + (H - topY) * 0.5);
+        ctx.restore();
+      }
+    }
+    drawBottomHud("04 · Texture · Leaf", "rgba(10, 26, 18, 0.92)", frameId, false);
+    return 0;
+  }
+
+  /* === 10. Main Paced Render Loop === */
+  const RAF_DT_MIN_MS = 2;
+  const RAF_DT_MAX_MS = 50;
+  const RAF_INLIER_LOW = 0.55;
+  const RAF_INLIER_HIGH = 1.45;
+  const RAF_OUTLIER_RESET_COUNT = 4;
+  const RAF_EMA_WINDOW = 60;
+  const RAF_EMA_MIN_ALPHA = 0.04;
+  const INT_DIVIDER_TOL = 0.16;
+  const VSYNC_RATIO_FLOOR = 0.84;
+  const VBLANK_GAP_FACTOR = 1.65;
+  const ACCUM_MAX_CATCHUP_FRAMES = 4;
+  const ACCUM_LEAD_RATIO = 0.45;
+  const ACCUM_NEGATIVE_FLOOR_RATIO = 0.5;
+  const FALLBACK_TICK_MARGIN_MS = 1;
+
+  let lastRafMs = -1, estRafMs = 0, rafSamples = 0, rafOutliers = 0;
+  let vblankCount = 0, accumMs = 0, simSec = 0, lastSimWallMs = -1, forceRenderNext = true;
+  let rafId = 0;
+
+  function resetCadence(renderNow = true, resetWall = false) {
+    vblankCount = 0;
+    accumMs = 0;
+    forceRenderNext = renderNow;
+    if (resetWall) lastSimWallMs = performance.now();
+  }
+
+  function updateEstRaf(dt) {
+    if (dt < RAF_DT_MIN_MS || dt > RAF_DT_MAX_MS) return;
+    if (rafSamples === 0) {
+      estRafMs = dt;
+      rafSamples = 1;
+      rafOutliers = 0;
+    } else if (dt >= estRafMs * RAF_INLIER_LOW && dt <= estRafMs * RAF_INLIER_HIGH) {
+      rafOutliers = 0;
+      rafSamples = Math.min(RAF_EMA_WINDOW, rafSamples + 1);
+      const alpha = Math.max(RAF_EMA_MIN_ALPHA, 1 / rafSamples);
+      estRafMs = estRafMs * (1 - alpha) + dt * alpha;
+    } else if (++rafOutliers >= RAF_OUTLIER_RESET_COUNT) {
+      estRafMs = dt;
+      rafSamples = 1;
+      rafOutliers = 0;
+    }
+  }
+
+  function shouldRenderFrame(now) {
+    const dt = lastRafMs >= 0 ? Math.max(0, now - lastRafMs) : 0;
+    lastRafMs = now;
+    if (dt > 0) updateEstRaf(dt);
+
+    if (forceRenderNext) {
+      forceRenderNext = false;
+      vblankCount = 0;
+      accumMs = 0;
+      return true;
+    }
+    if (estRafMs > 0) {
+      const ratio = frameIntervalMs / estRafMs;
+      const nearest = Math.round(ratio);
+      if (nearest >= 1 && Math.abs(ratio - nearest) <= INT_DIVIDER_TOL) {
+        vblankCount++;
+        if (dt >= frameIntervalMs * VBLANK_GAP_FACTOR || vblankCount >= nearest) {
+          vblankCount = 0;
+          return true;
+        }
+        return false;
+      }
+      if (ratio < VSYNC_RATIO_FLOOR) {
+        vblankCount = 0;
+        return true;
+      }
+      accumMs += Math.min(dt, frameIntervalMs * ACCUM_MAX_CATCHUP_FRAMES);
+      if (accumMs >= frameIntervalMs - estRafMs * ACCUM_LEAD_RATIO) {
+        accumMs -= Math.max(1, Math.floor((accumMs + estRafMs * ACCUM_LEAD_RATIO) / frameIntervalMs)) * frameIntervalMs;
+        if (accumMs < -estRafMs * ACCUM_NEGATIVE_FLOOR_RATIO) accumMs = 0;
+        return true;
+      }
+      return false;
+    }
+    accumMs += dt;
+    if (accumMs >= frameIntervalMs - FALLBACK_TICK_MARGIN_MS) {
+      accumMs = 0;
+      return true;
+    }
+    return false;
+  }
+
+  let frameId = 0;
+  function tick(now) {
+    rafId = 0;
+    if (shouldRenderFrame(now)) {
+      if (lastSimWallMs >= 0) simSec += Math.max(0, (now - lastSimWallMs) / 1000);
+      lastSimWallMs = now;
+      const elapsedSec = simSec;
+      let modeId = activeStage, localSec = elapsedSec;
+      if (autoCycle) {
+        const t = elapsedSec % SUITE_DURATION;
+        if (t < 7.0) { modeId = 0; localSec = t; }
+        else if (t < 12.0) { modeId = 1; localSec = t - 7.0; }
+        else if (t < 17.0) { modeId = 2; localSec = t - 12.0; }
+        else { modeId = 3; localSec = t - 17.0; }
+        activeStage = modeId;
+      }
+      lastLocalSec = localSec;
+      if (uiVisible) {
+        syncStageHighlight(modeId);
+        const dur = STAGE_DURATIONS[modeId];
+        const progress = autoCycle ? Math.min(1, localSec / dur) : ((localSec % dur) / dur);
+        segFills[modeId].style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      if (modeId !== 3) {
+        setGlVisible(false);
+        stageClearedForGl = false;
+      }
+      const topY = bandHeight() + 4;
+      const phaseId = modeId === 0 ? drawCodeScroll(topY, localSec, frameId)
+        : modeId === 1 ? drawUiMotion(topY, localSec, frameId)
+        : modeId === 2 ? drawVideoMotion(topY, localSec, frameId)
+        : drawNaturalTexture(topY, localSec, frameId);
+      drawBarcode(modeId, phaseId, frameId & 0xffff);
+      frameId = (frameId + 1) & 0xffff;
+    }
+    if (!document.hidden) rafId = requestAnimationFrame(tick);
+  }
+
+  function startRaf() {
+    if (!rafId && !document.hidden) {
+      lastRafMs = -1;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+  function stopRaf() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+  // Pause the render loop while hidden so background tabs do not consume CPU/GPU resources during benchmark runs.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopRaf();
+    } else {
+      forceRenderNext = true;
+      vblankCount = 0;
+      accumMs = 0;
+      startRaf();
+    }
+  });
+  startRaf();
+})();
+</script>
+</body>
+</html>
