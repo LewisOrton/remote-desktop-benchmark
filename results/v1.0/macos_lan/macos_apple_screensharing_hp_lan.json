@@ -1,0 +1,223 @@
+{
+  "tool": "Apple Screen Sharing (High Performance)",
+  "network": "wifi_lan",
+  "video": {
+    "width": 3456,
+    "height": 1944,
+    "fps": 59.74986661022061,
+    "duration_sec": 31.983335
+  },
+  "total_video_frames": 1911,
+  "barcode_decode_rate_pct": 100.0,
+  "undecodable_sec": 0.0,
+  "leading_undecodable_sec": 0.0,
+  "trailing_undecodable_sec": 0.0,
+  "overall": {
+    "decoded_frames": 1911,
+    "unique_frames": 1723,
+    "delivered_fps": 53.87,
+    "drop_pct": 10.27,
+    "interval_p50_ms": 16.67,
+    "interval_p95_ms": 33.33,
+    "interval_p99_ms": 50.0,
+    "freeze_count": 0,
+    "freeze_total_ms": 0.0
+  },
+  "scenarios": {
+    "code_scroll": {
+      "decoded_frames": 596,
+      "unique_frames": 538,
+      "delivered_fps": 53.36,
+      "drop_pct": 8.84,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 55.0,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "ui_motion": {
+      "decoded_frames": 588,
+      "unique_frames": 545,
+      "delivered_fps": 55.61,
+      "drop_pct": 7.34,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "video_motion": {
+      "decoded_frames": 428,
+      "unique_frames": 378,
+      "delivered_fps": 53.11,
+      "drop_pct": 11.11,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 41.67,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "natural_texture": {
+      "decoded_frames": 299,
+      "unique_frames": 262,
+      "delivered_fps": 52.58,
+      "drop_pct": 12.12,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 40.0,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    }
+  },
+  "post_scroll_clarity": {
+    "mode": "temporal_convergence",
+    "samples": {
+      "0ms": {
+        "ssim": 0.9924,
+        "psnr_db": 37.96
+      },
+      "200ms": {
+        "ssim": 0.9985,
+        "psnr_db": 45.85
+      },
+      "500ms": {
+        "ssim": 0.9995,
+        "psnr_db": 50.92
+      },
+      "1000ms": {
+        "ssim": 0.9991,
+        "psnr_db": 48.04
+      }
+    }
+  },
+  "settings": {
+    "resolution": "3840x2160",
+    "fps": 60,
+    "codec": "HEVC UDP/RTP High Performance",
+    "screenQualityMode": 5,
+    "preferred_encoding": 1010,
+    "remoteVideoClient1_active": true,
+    "display": "Screen Sharing Virtual Display",
+    "capture_crop": "3456:1944:0:178",
+    "capture_encoder": "h264_videotoolbox 40M"
+  },
+  "host_resources": {
+    "process": "screensharingd",
+    "cpu_percent_mean": 0.0,
+    "rss_mib_mean": 14.86,
+    "cpu_convention": "macOS ps; 100 percent equals one logical core",
+    "samples": [
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      },
+      {
+        "cpu_percent": 0.0,
+        "rss_kib": 15216
+      }
+    ],
+    "media_process_snapshot": "  886  43.8  27792 /usr/libexec/avconferenced\n 1713   0.0  13152 /usr/libexec/replayd\n 9136   0.0  15216 /System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd\n",
+    "media_process_note": "High Performance media work is in avconferenced and replayd; screensharingd samples exclude those processes."
+  },
+  "capture_validation": {
+    "accepted": true,
+    "barcode_all_stages": true,
+    "system_overlays_observed": 0
+  }
+}

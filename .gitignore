@@ -10,7 +10,8 @@ venv/
 
 # Benchmark recordings, outputs, and local artifacts
 recordings/
-results/
+results/*
+!results/v1.0/
 report/
 *.mp4
 *.webm

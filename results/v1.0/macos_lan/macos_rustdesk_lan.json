@@ -1,0 +1,253 @@
+{
+  "tool": "RustDesk 1.5.5",
+  "network": "wifi_lan",
+  "video": {
+    "width": 3334,
+    "height": 2168,
+    "fps": 60.0,
+    "duration_sec": 31.983333
+  },
+  "total_video_frames": 1919,
+  "barcode_decode_rate_pct": 100.0,
+  "undecodable_sec": 0.0,
+  "leading_undecodable_sec": 0.0,
+  "trailing_undecodable_sec": 0.0,
+  "overall": {
+    "decoded_frames": 1919,
+    "unique_frames": 1535,
+    "delivered_fps": 47.99,
+    "drop_pct": 19.94,
+    "interval_p50_ms": 16.67,
+    "interval_p95_ms": 33.33,
+    "interval_p99_ms": 50.0,
+    "freeze_count": 0,
+    "freeze_total_ms": 0.0
+  },
+  "scenarios": {
+    "code_scroll": {
+      "decoded_frames": 440,
+      "unique_frames": 350,
+      "delivered_fps": 47.73,
+      "drop_pct": 18.31,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "ui_motion": {
+      "decoded_frames": 588,
+      "unique_frames": 493,
+      "delivered_fps": 50.31,
+      "drop_pct": 17.48,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "video_motion": {
+      "decoded_frames": 592,
+      "unique_frames": 482,
+      "delivered_fps": 48.85,
+      "drop_pct": 18.51,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 36.83,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "natural_texture": {
+      "decoded_frames": 299,
+      "unique_frames": 210,
+      "delivered_fps": 42.14,
+      "drop_pct": 29.63,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 50.0,
+      "interval_p99_ms": 66.67,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    }
+  },
+  "post_scroll_clarity": {
+    "mode": "temporal_convergence",
+    "samples": {
+      "0ms": {
+        "ssim": 0.9782,
+        "psnr_db": 33.22
+      },
+      "200ms": {
+        "ssim": 0.9844,
+        "psnr_db": 36.01
+      },
+      "500ms": {
+        "ssim": 0.9915,
+        "psnr_db": 39.97
+      },
+      "1000ms": {
+        "ssim": 0.9953,
+        "psnr_db": 41.65
+      }
+    }
+  },
+  "settings": {
+    "resolution": "2940x1912",
+    "fps": 60,
+    "codec": "H265",
+    "chroma": "4:2:0",
+    "quality": "Custom 100% Bitrate, 60 FPS",
+    "client_version": "1.5.5",
+    "host_version": "1.5.5",
+    "network_path": "Wi-Fi LAN direct",
+    "capture_crop": "3334:2168:60:66",
+    "capture_encoder": "h264_videotoolbox 40M",
+    "workload_sha256": "dc495ec50d1f2cd8907c5845545bffd6e06f9885f25497765494f383427e9315"
+  },
+  "host_resources": {
+    "process": "RustDesk (main + --cm)",
+    "cpu_percent_mean": 44.19,
+    "rss_mib_mean": 332.5,
+    "cpu_convention": "macOS ps; 100 percent equals one logical core",
+    "samples": [
+      {
+        "cpu_percent": 45.1,
+        "rss_kib": 343840.0
+      },
+      {
+        "cpu_percent": 44.8,
+        "rss_kib": 344416.0
+      },
+      {
+        "cpu_percent": 45.7,
+        "rss_kib": 344592.0
+      },
+      {
+        "cpu_percent": 43.2,
+        "rss_kib": 345008.0
+      },
+      {
+        "cpu_percent": 41.3,
+        "rss_kib": 344704.0
+      },
+      {
+        "cpu_percent": 41.3,
+        "rss_kib": 344848.0
+      },
+      {
+        "cpu_percent": 45.4,
+        "rss_kib": 345024.0
+      },
+      {
+        "cpu_percent": 45.2,
+        "rss_kib": 345120.0
+      },
+      {
+        "cpu_percent": 43.9,
+        "rss_kib": 344768.0
+      },
+      {
+        "cpu_percent": 45.4,
+        "rss_kib": 344768.0
+      },
+      {
+        "cpu_percent": 46.1,
+        "rss_kib": 338288.0
+      },
+      {
+        "cpu_percent": 42.3,
+        "rss_kib": 338672.0
+      },
+      {
+        "cpu_percent": 44.5,
+        "rss_kib": 338224.0
+      },
+      {
+        "cpu_percent": 47.7,
+        "rss_kib": 337920.0
+      },
+      {
+        "cpu_percent": 44.8,
+        "rss_kib": 338224.0
+      },
+      {
+        "cpu_percent": 44.4,
+        "rss_kib": 338592.0
+      },
+      {
+        "cpu_percent": 45.2,
+        "rss_kib": 337936.0
+      },
+      {
+        "cpu_percent": 44.8,
+        "rss_kib": 337760.0
+      },
+      {
+        "cpu_percent": 44.0,
+        "rss_kib": 337840.0
+      },
+      {
+        "cpu_percent": 42.7,
+        "rss_kib": 338480.0
+      },
+      {
+        "cpu_percent": 43.0,
+        "rss_kib": 338240.0
+      },
+      {
+        "cpu_percent": 42.4,
+        "rss_kib": 338128.0
+      },
+      {
+        "cpu_percent": 40.1,
+        "rss_kib": 338848.0
+      },
+      {
+        "cpu_percent": 44.8,
+        "rss_kib": 338608.0
+      },
+      {
+        "cpu_percent": 44.8,
+        "rss_kib": 338688.0
+      },
+      {
+        "cpu_percent": 46.1,
+        "rss_kib": 338688.0
+      },
+      {
+        "cpu_percent": 44.5,
+        "rss_kib": 338912.0
+      },
+      {
+        "cpu_percent": 44.5,
+        "rss_kib": 339264.0
+      },
+      {
+        "cpu_percent": 43.5,
+        "rss_kib": 339152.0
+      },
+      {
+        "cpu_percent": 43.3,
+        "rss_kib": 339232.0
+      },
+      {
+        "cpu_percent": 46.1,
+        "rss_kib": 339344.0
+      },
+      {
+        "cpu_percent": 42.2,
+        "rss_kib": 339392.0
+      },
+      {
+        "cpu_percent": 45.1,
+        "rss_kib": 340384.0
+      }
+    ]
+  },
+  "capture_validation": {
+    "accepted": true,
+    "barcode_all_stages": true,
+    "system_overlays_observed": 0,
+    "client_disconnected": true,
+    "client_quit": true
+  }
+}

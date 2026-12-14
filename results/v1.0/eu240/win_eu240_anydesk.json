@@ -1,0 +1,294 @@
+{
+  "tool": "AnyDesk 9.8.2",
+  "network": "tokyo_belgium_physical_wan",
+  "video": {
+    "width": 2560,
+    "height": 1440,
+    "fps": 59.71860032732672,
+    "duration_sec": 31.983335
+  },
+  "total_video_frames": 1910,
+  "barcode_decode_rate_pct": 100.0,
+  "undecodable_sec": 0.0,
+  "leading_undecodable_sec": 0.0,
+  "trailing_undecodable_sec": 0.0,
+  "overall": {
+    "decoded_frames": 1910,
+    "unique_frames": 379,
+    "delivered_fps": 11.85,
+    "drop_pct": 79.93,
+    "interval_p50_ms": 16.67,
+    "interval_p95_ms": 266.67,
+    "interval_p99_ms": 500.0,
+    "freeze_count": 69,
+    "freeze_total_ms": 19883.3
+  },
+  "scenarios": {
+    "video_motion": {
+      "decoded_frames": 612,
+      "unique_frames": 49,
+      "delivered_fps": 4.73,
+      "drop_pct": 93.04,
+      "interval_p50_ms": 183.33,
+      "interval_p95_ms": 493.33,
+      "interval_p99_ms": 750.67,
+      "freeze_count": 17,
+      "freeze_total_ms": 6033.3
+    },
+    "natural_texture": {
+      "decoded_frames": 596,
+      "unique_frames": 39,
+      "delivered_fps": 3.93,
+      "drop_pct": 93.71,
+      "interval_p50_ms": 250.0,
+      "interval_p95_ms": 468.33,
+      "interval_p99_ms": 493.67,
+      "freeze_count": 36,
+      "freeze_total_ms": 9616.7
+    },
+    "code_scroll": {
+      "decoded_frames": 367,
+      "unique_frames": 240,
+      "delivered_fps": 39.24,
+      "drop_pct": 40.4,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 50.0,
+      "interval_p99_ms": 220.33,
+      "freeze_count": 3,
+      "freeze_total_ms": 716.7
+    },
+    "ui_motion": {
+      "decoded_frames": 335,
+      "unique_frames": 51,
+      "delivered_fps": 9.13,
+      "drop_pct": 83.33,
+      "interval_p50_ms": 50.0,
+      "interval_p95_ms": 258.33,
+      "interval_p99_ms": 466.67,
+      "freeze_count": 13,
+      "freeze_total_ms": 3516.7
+    }
+  },
+  "post_scroll_clarity": {
+    "mode": "temporal_convergence",
+    "samples": {
+      "0ms": {
+        "ssim": 0.9924,
+        "psnr_db": 42.44
+      },
+      "200ms": {
+        "ssim": 0.9951,
+        "psnr_db": 44.01
+      },
+      "500ms": {
+        "ssim": 0.9941,
+        "psnr_db": 43.95
+      },
+      "1000ms": {
+        "ssim": 0.9993,
+        "psnr_db": 54.02
+      }
+    }
+  },
+  "settings": {
+    "resolution": "2560x1440",
+    "fps": 60,
+    "codec": "AnyDesk default codec",
+    "quality": "Best",
+    "capture_crop": "3456:1944:0:178",
+    "capture_encoder": "h264_videotoolbox 40M",
+    "physical_rtt_ms": 240.7,
+    "single_session": true,
+    "workload_sha256": "dc495ec50d1f2cd8907c5845545bffd6e06f9885f25497765494f383427e9315"
+  },
+  "host_resources": {
+    "process": "AnyDesk.exe",
+    "cpu_percent_mean": 37.68,
+    "rss_mib_mean": 713.64,
+    "cpu_normalization_vcpus": 4,
+    "samples": [
+      {
+        "utc": "2026-12-14T02:14:27.6929324Z",
+        "cpu_percent": 57.75236685874905,
+        "rss_bytes": 747827200
+      },
+      {
+        "utc": "2026-12-14T02:14:28.7288091Z",
+        "cpu_percent": 38.46909534687479,
+        "rss_bytes": 748171264
+      },
+      {
+        "utc": "2026-12-14T02:14:29.7360937Z",
+        "cpu_percent": 61.28292422776936,
+        "rss_bytes": 748244992
+      },
+      {
+        "utc": "2026-12-14T02:14:30.7441546Z",
+        "cpu_percent": 58.55105038630106,
+        "rss_bytes": 748281856
+      },
+      {
+        "utc": "2026-12-14T02:14:31.7530373Z",
+        "cpu_percent": 60.797906457781714,
+        "rss_bytes": 748363776
+      },
+      {
+        "utc": "2026-12-14T02:14:32.7625829Z",
+        "cpu_percent": 43.717327603744,
+        "rss_bytes": 748302336
+      },
+      {
+        "utc": "2026-12-14T02:14:33.7688934Z",
+        "cpu_percent": 33.39295482335169,
+        "rss_bytes": 748347392
+      },
+      {
+        "utc": "2026-12-14T02:14:34.8031506Z",
+        "cpu_percent": 22.29153093265323,
+        "rss_bytes": 748351488
+      },
+      {
+        "utc": "2026-12-14T02:14:35.8087777Z",
+        "cpu_percent": 17.870839245939337,
+        "rss_bytes": 748351488
+      },
+      {
+        "utc": "2026-12-14T02:14:36.8153750Z",
+        "cpu_percent": 38.02336036068971,
+        "rss_bytes": 748351488
+      },
+      {
+        "utc": "2026-12-14T02:14:37.8202313Z",
+        "cpu_percent": 26.450050256340166,
+        "rss_bytes": 748351488
+      },
+      {
+        "utc": "2026-12-14T02:14:38.8251284Z",
+        "cpu_percent": 8.552274036604683,
+        "rss_bytes": 748326912
+      },
+      {
+        "utc": "2026-12-14T02:14:39.8314389Z",
+        "cpu_percent": 26.01376593204166,
+        "rss_bytes": 748331008
+      },
+      {
+        "utc": "2026-12-14T02:14:40.8374675Z",
+        "cpu_percent": 27.169957367697496,
+        "rss_bytes": 748331008
+      },
+      {
+        "utc": "2026-12-14T02:14:41.8425069Z",
+        "cpu_percent": 24.503846733656843,
+        "rss_bytes": 747991040
+      },
+      {
+        "utc": "2026-12-14T02:14:42.8475095Z",
+        "cpu_percent": 23.307875580745254,
+        "rss_bytes": 748142592
+      },
+      {
+        "utc": "2026-12-14T02:14:43.8526188Z",
+        "cpu_percent": 24.10962741535537,
+        "rss_bytes": 748154880
+      },
+      {
+        "utc": "2026-12-14T02:14:44.8576414Z",
+        "cpu_percent": 26.82985523014511,
+        "rss_bytes": 748122112
+      },
+      {
+        "utc": "2026-12-14T02:14:45.8658129Z",
+        "cpu_percent": 30.97520041202471,
+        "rss_bytes": 748199936
+      },
+      {
+        "utc": "2026-12-14T02:14:46.8710953Z",
+        "cpu_percent": 50.921711905919686,
+        "rss_bytes": 748204032
+      },
+      {
+        "utc": "2026-12-14T02:14:47.8760501Z",
+        "cpu_percent": 54.05206239898251,
+        "rss_bytes": 748208128
+      },
+      {
+        "utc": "2026-12-14T02:14:48.8852104Z",
+        "cpu_percent": 50.72915154860506,
+        "rss_bytes": 748208128
+      },
+      {
+        "utc": "2026-12-14T02:14:49.8896052Z",
+        "cpu_percent": 48.21390320250811,
+        "rss_bytes": 748126208
+      },
+      {
+        "utc": "2026-12-14T02:14:50.8937246Z",
+        "cpu_percent": 47.87055339069594,
+        "rss_bytes": 748392448
+      },
+      {
+        "utc": "2026-12-14T02:14:51.8996043Z",
+        "cpu_percent": 60.95517078753649,
+        "rss_bytes": 748441600
+      },
+      {
+        "utc": "2026-12-14T02:14:52.9041074Z",
+        "cpu_percent": 60.64202778382609,
+        "rss_bytes": 748462080
+      },
+      {
+        "utc": "2026-12-14T02:14:53.9103022Z",
+        "cpu_percent": 65.26504370445687,
+        "rss_bytes": 748363776
+      },
+      {
+        "utc": "2026-12-14T02:14:54.9165249Z",
+        "cpu_percent": 39.96433201216057,
+        "rss_bytes": 748441600
+      },
+      {
+        "utc": "2026-12-14T02:14:55.9230907Z",
+        "cpu_percent": 38.42868292299025,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:14:56.9287424Z",
+        "cpu_percent": 18.268140253943713,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:14:57.9350426Z",
+        "cpu_percent": 19.40131165531966,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:14:58.9414189Z",
+        "cpu_percent": 45.4205501314671,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:14:59.9827875Z",
+        "cpu_percent": 29.264737253444988,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:15:00.9871752Z",
+        "cpu_percent": 7.779813889922882,
+        "rss_bytes": 748457984
+      },
+      {
+        "utc": "2026-12-14T02:15:01.9916655Z",
+        "cpu_percent": 31.4847565641537,
+        "rss_bytes": 748457984
+      }
+    ]
+  },
+  "capture_validation": {
+    "accepted": true,
+    "barcode_all_stages": true,
+    "system_overlays": 0
+  },
+  "recording": "https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_anydesk.mp4",
+  "run_status": "valid"
+}

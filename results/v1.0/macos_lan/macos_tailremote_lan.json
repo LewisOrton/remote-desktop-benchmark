@@ -1,0 +1,289 @@
+{
+  "tool": "TailRemote v2.1",
+  "network": "wifi_lan",
+  "video": {
+    "width": 3332,
+    "height": 2168,
+    "fps": 59.68733404443283,
+    "duration_sec": 31.983335
+  },
+  "total_video_frames": 1909,
+  "barcode_decode_rate_pct": 100.0,
+  "undecodable_sec": 0.0,
+  "leading_undecodable_sec": 0.0,
+  "trailing_undecodable_sec": 0.0,
+  "overall": {
+    "decoded_frames": 1909,
+    "unique_frames": 1796,
+    "delivered_fps": 56.15,
+    "drop_pct": 6.46,
+    "interval_p50_ms": 16.67,
+    "interval_p95_ms": 33.33,
+    "interval_p99_ms": 33.33,
+    "freeze_count": 0,
+    "freeze_total_ms": 0.0
+  },
+  "scenarios": {
+    "ui_motion": {
+      "decoded_frames": 560,
+      "unique_frames": 535,
+      "delivered_fps": 56.22,
+      "drop_pct": 6.65,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 16.67,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "video_motion": {
+      "decoded_frames": 600,
+      "unique_frames": 573,
+      "delivered_fps": 57.3,
+      "drop_pct": 4.36,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 16.67,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "natural_texture": {
+      "decoded_frames": 328,
+      "unique_frames": 310,
+      "delivered_fps": 56.88,
+      "drop_pct": 4.94,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 27.5,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "code_scroll": {
+      "decoded_frames": 421,
+      "unique_frames": 378,
+      "delivered_fps": 53.87,
+      "drop_pct": 9.59,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    }
+  },
+  "post_scroll_clarity": {
+    "mode": "temporal_convergence",
+    "samples": {
+      "0ms": {
+        "ssim": 0.8956,
+        "psnr_db": 27.97
+      },
+      "200ms": {
+        "ssim": 0.9171,
+        "psnr_db": 30.11
+      },
+      "500ms": {
+        "ssim": 0.9543,
+        "psnr_db": 34.46
+      },
+      "1000ms": {
+        "ssim": 0.9833,
+        "psnr_db": 39.92
+      }
+    }
+  },
+  "settings": {
+    "resolution": "2940x1912",
+    "fps": 60,
+    "codec": "VideoToolbox HEVC",
+    "mode": "Maxxing",
+    "single_session": true,
+    "capture_crop": "3332:2168:62:66",
+    "capture_encoder": "h264_videotoolbox 40M",
+    "workload_sha256": {
+      "index.html": "dc495ec50d1f2cd8907c5845545bffd6e06f9885f25497765494f383427e9315",
+      "texture.avif": "bea7a1ecf783a2f901d1495cc2187b75d35a716224d20584f77816f3288f0d5a"
+    },
+    "connection_rtt_ms_observed": 7,
+    "capture_duration_requested_sec": 32
+  },
+  "host_resources": {
+    "process": "TailRemote",
+    "pid": 25749,
+    "cpu_percent_mean": 15.1,
+    "rss_mib_mean": 76.37,
+    "cpu_convention": "macOS ps; 100 percent equals one logical core",
+    "samples": [
+      {
+        "utc": "2026-12-14T00:32:00Z",
+        "cpu_percent": 15.7,
+        "rss_kib": 78176
+      },
+      {
+        "utc": "2026-12-14T00:32:01Z",
+        "cpu_percent": 21.0,
+        "rss_kib": 78176
+      },
+      {
+        "utc": "2026-12-14T00:32:02Z",
+        "cpu_percent": 15.0,
+        "rss_kib": 78208
+      },
+      {
+        "utc": "2026-12-14T00:32:04Z",
+        "cpu_percent": 14.9,
+        "rss_kib": 78208
+      },
+      {
+        "utc": "2026-12-14T00:32:05Z",
+        "cpu_percent": 14.8,
+        "rss_kib": 78256
+      },
+      {
+        "utc": "2026-12-14T00:32:06Z",
+        "cpu_percent": 13.6,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:07Z",
+        "cpu_percent": 13.9,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:08Z",
+        "cpu_percent": 13.0,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:09Z",
+        "cpu_percent": 13.9,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:10Z",
+        "cpu_percent": 16.2,
+        "rss_kib": 78272
+      },
+      {
+        "utc": "2026-12-14T00:32:11Z",
+        "cpu_percent": 17.3,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:12Z",
+        "cpu_percent": 19.4,
+        "rss_kib": 78336
+      },
+      {
+        "utc": "2026-12-14T00:32:13Z",
+        "cpu_percent": 16.9,
+        "rss_kib": 78336
+      },
+      {
+        "utc": "2026-12-14T00:32:14Z",
+        "cpu_percent": 16.1,
+        "rss_kib": 78256
+      },
+      {
+        "utc": "2026-12-14T00:32:15Z",
+        "cpu_percent": 15.5,
+        "rss_kib": 78304
+      },
+      {
+        "utc": "2026-12-14T00:32:16Z",
+        "cpu_percent": 12.2,
+        "rss_kib": 78128
+      },
+      {
+        "utc": "2026-12-14T00:32:17Z",
+        "cpu_percent": 14.0,
+        "rss_kib": 78320
+      },
+      {
+        "utc": "2026-12-14T00:32:18Z",
+        "cpu_percent": 13.3,
+        "rss_kib": 78176
+      },
+      {
+        "utc": "2026-12-14T00:32:19Z",
+        "cpu_percent": 10.3,
+        "rss_kib": 78128
+      },
+      {
+        "utc": "2026-12-14T00:32:20Z",
+        "cpu_percent": 15.7,
+        "rss_kib": 78320
+      },
+      {
+        "utc": "2026-12-14T00:32:21Z",
+        "cpu_percent": 13.3,
+        "rss_kib": 78144
+      },
+      {
+        "utc": "2026-12-14T00:32:22Z",
+        "cpu_percent": 16.6,
+        "rss_kib": 78160
+      },
+      {
+        "utc": "2026-12-14T00:32:23Z",
+        "cpu_percent": 17.3,
+        "rss_kib": 78160
+      },
+      {
+        "utc": "2026-12-14T00:32:24Z",
+        "cpu_percent": 15.1,
+        "rss_kib": 78240
+      },
+      {
+        "utc": "2026-12-14T00:32:25Z",
+        "cpu_percent": 13.7,
+        "rss_kib": 78160
+      },
+      {
+        "utc": "2026-12-14T00:32:26Z",
+        "cpu_percent": 14.8,
+        "rss_kib": 78160
+      },
+      {
+        "utc": "2026-12-14T00:32:27Z",
+        "cpu_percent": 16.0,
+        "rss_kib": 78048
+      },
+      {
+        "utc": "2026-12-14T00:32:28Z",
+        "cpu_percent": 15.1,
+        "rss_kib": 78096
+      },
+      {
+        "utc": "2026-12-14T00:32:29Z",
+        "cpu_percent": 14.0,
+        "rss_kib": 78096
+      },
+      {
+        "utc": "2026-12-14T00:32:30Z",
+        "cpu_percent": 13.7,
+        "rss_kib": 78080
+      },
+      {
+        "utc": "2026-12-14T00:32:31Z",
+        "cpu_percent": 15.8,
+        "rss_kib": 78112
+      }
+    ]
+  },
+  "capture_validation": {
+    "accepted": true,
+    "barcode_all_stages": true,
+    "barcode_decode_rate_pct_by_stage": {
+      "ui_motion": 100.0,
+      "video_motion": 100.0,
+      "natural_texture": 100.0,
+      "code_scroll": 100.0
+    },
+    "system_overlays_observed": 0,
+    "connections_before_connect": 0,
+    "connections_after_close": 0,
+    "workload_http_status": {
+      "index.html": 200,
+      "texture.avif": 200
+    }
+  }
+}

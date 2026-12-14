@@ -1,0 +1,745 @@
+{
+  "tool": "TeamViewer 15.84.8",
+  "network": "wifi_lan",
+  "video": {
+    "width": 3332,
+    "height": 2168,
+    "fps": 59.74986661022061,
+    "duration_sec": 31.983335
+  },
+  "total_video_frames": 1911,
+  "barcode_decode_rate_pct": 100.0,
+  "undecodable_sec": 0.0,
+  "leading_undecodable_sec": 0.0,
+  "trailing_undecodable_sec": 0.0,
+  "overall": {
+    "decoded_frames": 1911,
+    "unique_frames": 1514,
+    "delivered_fps": 47.34,
+    "drop_pct": 21.16,
+    "interval_p50_ms": 16.67,
+    "interval_p95_ms": 33.33,
+    "interval_p99_ms": 50.0,
+    "freeze_count": 0,
+    "freeze_total_ms": 0.0
+  },
+  "scenarios": {
+    "ui_motion": {
+      "decoded_frames": 539,
+      "unique_frames": 427,
+      "delivered_fps": 46.75,
+      "drop_pct": 21.88,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 50.0,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "video_motion": {
+      "decoded_frames": 606,
+      "unique_frames": 470,
+      "delivered_fps": 46.53,
+      "drop_pct": 21.61,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 50.0,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "natural_texture": {
+      "decoded_frames": 344,
+      "unique_frames": 274,
+      "delivered_fps": 47.93,
+      "drop_pct": 20.47,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    },
+    "code_scroll": {
+      "decoded_frames": 422,
+      "unique_frames": 343,
+      "delivered_fps": 48.77,
+      "drop_pct": 18.18,
+      "interval_p50_ms": 16.67,
+      "interval_p95_ms": 33.33,
+      "interval_p99_ms": 33.33,
+      "freeze_count": 0,
+      "freeze_total_ms": 0.0
+    }
+  },
+  "post_scroll_clarity": {
+    "mode": "temporal_convergence",
+    "samples": {
+      "0ms": {
+        "ssim": 0.9723,
+        "psnr_db": 34.96
+      },
+      "200ms": {
+        "ssim": 0.9823,
+        "psnr_db": 37.29
+      },
+      "500ms": {
+        "ssim": 0.9815,
+        "psnr_db": 38.27
+      },
+      "1000ms": {
+        "ssim": 0.9819,
+        "psnr_db": 38.72
+      }
+    }
+  },
+  "settings": {
+    "resolution": "2940x1912",
+    "fps": 60,
+    "version": "15.84.8",
+    "mode": "Optimize speed; toolbar collapsed",
+    "single_session": true,
+    "capture_crop": "3332:2168:62:66",
+    "capture_encoder": "h264_videotoolbox 40M",
+    "capture_input": "avfoundation uyvy422 -> yuv420p 60 fps requested",
+    "capture_duration_requested_sec": 32,
+    "host_display_logical": "1470x956 HiDPI",
+    "transport": "Wi-Fi LAN",
+    "workload_sha256": {
+      "index.html": "dc495ec50d1f2cd8907c5845545bffd6e06f9885f25497765494f383427e9315",
+      "texture.avif": "bea7a1ecf783a2f901d1495cc2187b75d35a716224d20584f77816f3288f0d5a"
+    },
+    "capture_actual_fps": 59.74986661022061,
+    "capture_rate_note": "60 fps requested; file contains variable-rate capture with actual timestamps retained.",
+    "capture_pixel_conversion": "uyvy422 -> yuv420p"
+  },
+  "capture_validation": {
+    "accepted": true,
+    "recorder_fps_gate_min": 58,
+    "barcode_all_stages": true,
+    "barcode_decode_rate_pct_by_stage": {
+      "ui_motion": 100.0,
+      "video_motion": 100.0,
+      "natural_texture": 100.0,
+      "code_scroll": 100.0
+    },
+    "connections_before_connect": 0,
+    "connections_after_close": 0,
+    "focus_during_capture": true,
+    "viewer_closed": true,
+    "visible_overlay": "Collapsed toolbar tab at top center black barcode margin; barcode decode 100%"
+  },
+  "host_resources": {
+    "process": "TeamViewer",
+    "cpu_percent_mean": 81.67,
+    "rss_mib_mean": 507.27,
+    "cpu_convention": "macOS ps; 100 percent equals one logical core",
+    "samples": [
+      {
+        "utc": "2026-12-14T05:11:03Z",
+        "cpu_percent": 95.0,
+        "rss_kib": 547856,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 13.3,
+            "rss_kib": 148368,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 81.7,
+            "rss_kib": 399488,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:04Z",
+        "cpu_percent": 78.8,
+        "rss_kib": 543984,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 69.7,
+            "rss_kib": 395632,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:05Z",
+        "cpu_percent": 80.1,
+        "rss_kib": 541792,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.0,
+            "rss_kib": 393440,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:06Z",
+        "cpu_percent": 82.1,
+        "rss_kib": 541728,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.9,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.2,
+            "rss_kib": 393376,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:07Z",
+        "cpu_percent": 82.1,
+        "rss_kib": 541664,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.6,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 72.5,
+            "rss_kib": 393312,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:08Z",
+        "cpu_percent": 82.3,
+        "rss_kib": 541648,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.2,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.1,
+            "rss_kib": 393296,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:09Z",
+        "cpu_percent": 83.1,
+        "rss_kib": 541152,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 74.0,
+            "rss_kib": 392800,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:10Z",
+        "cpu_percent": 80.1,
+        "rss_kib": 541152,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.7,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.4,
+            "rss_kib": 392800,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:11Z",
+        "cpu_percent": 83.0,
+        "rss_kib": 541152,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.3,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.7,
+            "rss_kib": 392800,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:12Z",
+        "cpu_percent": 80.4,
+        "rss_kib": 541168,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.0,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.4,
+            "rss_kib": 392816,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:13Z",
+        "cpu_percent": 87.4,
+        "rss_kib": 536256,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 10.0,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 77.4,
+            "rss_kib": 387904,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:14Z",
+        "cpu_percent": 86.2,
+        "rss_kib": 536272,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 10.0,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 76.2,
+            "rss_kib": 387920,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:15Z",
+        "cpu_percent": 86.1,
+        "rss_kib": 536304,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 10.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 76.0,
+            "rss_kib": 387952,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:16Z",
+        "cpu_percent": 76.5,
+        "rss_kib": 536224,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 67.4,
+            "rss_kib": 387872,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:17Z",
+        "cpu_percent": 89.5,
+        "rss_kib": 527104,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 10.2,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 79.3,
+            "rss_kib": 378752,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:18Z",
+        "cpu_percent": 82.9,
+        "rss_kib": 527200,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.9,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.0,
+            "rss_kib": 378848,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:19Z",
+        "cpu_percent": 80.8,
+        "rss_kib": 527200,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.7,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.1,
+            "rss_kib": 378848,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:20Z",
+        "cpu_percent": 76.7,
+        "rss_kib": 526704,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 4.0,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 72.7,
+            "rss_kib": 378352,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:21Z",
+        "cpu_percent": 80.2,
+        "rss_kib": 527216,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.3,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.9,
+            "rss_kib": 378864,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:22Z",
+        "cpu_percent": 79.5,
+        "rss_kib": 527024,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 148352,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 70.4,
+            "rss_kib": 378672,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:23Z",
+        "cpu_percent": 77.5,
+        "rss_kib": 516544,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 6.0,
+            "rss_kib": 147968,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 71.5,
+            "rss_kib": 368576,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:24Z",
+        "cpu_percent": 72.4,
+        "rss_kib": 494944,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 3.3,
+            "rss_kib": 144480,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 69.1,
+            "rss_kib": 350464,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:25Z",
+        "cpu_percent": 90.5,
+        "rss_kib": 496528,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 13.3,
+            "rss_kib": 145232,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 77.2,
+            "rss_kib": 351296,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:26Z",
+        "cpu_percent": 79.4,
+        "rss_kib": 496416,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.9,
+            "rss_kib": 145232,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 70.5,
+            "rss_kib": 351184,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:27Z",
+        "cpu_percent": 82.1,
+        "rss_kib": 496432,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.9,
+            "rss_kib": 145248,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.2,
+            "rss_kib": 351184,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:28Z",
+        "cpu_percent": 80.8,
+        "rss_kib": 496480,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.8,
+            "rss_kib": 145248,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 72.0,
+            "rss_kib": 351232,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:29Z",
+        "cpu_percent": 82.2,
+        "rss_kib": 496448,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 145248,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.1,
+            "rss_kib": 351200,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:30Z",
+        "cpu_percent": 82.7,
+        "rss_kib": 496512,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.1,
+            "rss_kib": 145248,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 73.6,
+            "rss_kib": 351264,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:31Z",
+        "cpu_percent": 79.6,
+        "rss_kib": 492912,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.8,
+            "rss_kib": 141920,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 70.8,
+            "rss_kib": 350992,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:32Z",
+        "cpu_percent": 77.7,
+        "rss_kib": 470736,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.0,
+            "rss_kib": 123376,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 69.7,
+            "rss_kib": 347360,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:33Z",
+        "cpu_percent": 75.2,
+        "rss_kib": 468768,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 8.4,
+            "rss_kib": 122672,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 66.8,
+            "rss_kib": 346096,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      },
+      {
+        "utc": "2026-12-14T05:11:34Z",
+        "cpu_percent": 80.5,
+        "rss_kib": 468784,
+        "processes": [
+          {
+            "pid": 45772,
+            "cpu_percent": 9.6,
+            "rss_kib": 122656,
+            "command": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer"
+          },
+          {
+            "pid": 51377,
+            "cpu_percent": 70.9,
+            "rss_kib": 346128,
+            "command": "/Applications/TeamViewer.app/Contents/XPCServices/com.teamviewer.Desktop.xpc/Contents/MacOS/com.teamviewer.Desktop"
+          }
+        ]
+      }
+    ]
+  }
+}

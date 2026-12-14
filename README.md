@@ -4,6 +4,8 @@ An open-source, zero-dependency **remote desktop benchmark** for testing **frame
 
 It runs as a pure black-box pixel test on unmodified remote desktop software (RDP, VNC, WebRTC, Moonlight, Parsec, RustDesk, Guacamole, and others), measuring only what actually reaches the viewer's screen.
 
+**Live browser demo:** [lewiso.com/lab/remote-desktop-benchmark](https://lewiso.com/lab/remote-desktop-benchmark) · **Engineering write-up:** [lewiso.com/writing/black-box-remote-desktop-benchmark](https://lewiso.com/writing/black-box-remote-desktop-benchmark)
+
 ---
 
 ## Quick Start
@@ -23,6 +25,8 @@ Record 22+ seconds of the viewer screen (OBS, `ffmpeg`, or ScreenCaptureKit), th
 ```bash
 python3 -m rd_bench analyze viewer.mp4 --tool "Host-A" --out results/host_a.json
 ```
+
+Or install the CLI entrypoint with `pip install -e .` and run `rd-bench analyze <video.mp4>` directly.
 
 Requires only Python 3.10+ and `ffmpeg`. Every frame stamps a tiny CRC-8 barcode across the top bar so `analyze` tracks drops, jitter, freezes, and post-scroll text clarity even after compression or scaling.
 
@@ -68,6 +72,27 @@ You don't need the CLI to spot broken streams. Just watch the screen:
 - **Measures**: Delivered FPS, frame drop %, frame-interval jitter (p50 / p95 / p99), freeze stalls (`> 200 ms`), and post-scroll text clarity recovery (SSIM / PSNR) on 8-bit SDR pipelines.
 - **Does not measure**: Physical input-to-photon latency (use an external high-speed camera so viewer compositing and display scanout are included).
 - **Also out of scope**: Audio quality, A/V lip-sync, HDR pipelines, and OS hardware cursor overlays.
+
+---
+
+## Raw 40 Mbps Recordings & SHA-256 Verification
+
+The 9 untouched 40 Mbps 60 fps recordings from the v1.0 cross-continental benchmark (Tokyo to Belgium, 240 ms RTT, Windows 2560x1440@60Hz) are published with a [`SHA256SUMS.txt`](https://dl.tailremote.com/benchmarks/v1.0/eu240/SHA256SUMS.txt) manifest under `https://dl.tailremote.com/benchmarks/v1.0/eu240/`:
+
+- [`win_eu240_tailremote.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_tailremote.mp4) · [`win_eu240_moonlight.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_moonlight.mp4) · [`win_eu240_parsec.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_parsec.mp4)
+- [`win_eu240_rustdesk.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_rustdesk.mp4) · [`win_eu240_rdp.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_rdp.mp4) · [`win_eu240_teamviewer.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_teamviewer.mp4)
+- [`win_eu240_crd.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_crd.mp4) · [`win_eu240_anydesk.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_anydesk.mp4) · [`win_eu240_vnc.mp4`](https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_vnc.mp4)
+
+```bash
+curl -fsSLO https://dl.tailremote.com/benchmarks/v1.0/eu240/SHA256SUMS.txt
+curl -fsSLO https://dl.tailremote.com/benchmarks/v1.0/eu240/win_eu240_tailremote.mp4
+shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+python3 -m rd_bench analyze win_eu240_tailremote.mp4 --tool "TailRemote"
+```
+
+The analyzed v1.0 JSON datasets are checked into this repo under [`results/v1.0/eu240/`](results/v1.0/eu240/) (9 Windows EU 240 ms WAN runs) and [`results/v1.0/macos_lan/`](results/v1.0/macos_lan/) (7 macOS Wi-Fi LAN runs), and can be compared directly with `python3 -m rd_bench compare results/v1.0/eu240/*.json --out-dir report/`.
+
+All analyzer metrics in `results/v1.0/` are verbatim; local paths, LAN IPs, and VM cleanup metadata were stripped.
 
 ---
 
